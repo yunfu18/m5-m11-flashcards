@@ -1,0 +1,1684 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="M5/M11 刷題">
+<meta name="theme-color" content="#0f172a">
+<title>M5 & M11 考古題一日衝刺｜主動抽卡</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --good: #22c55e;
+    --good-dim: rgba(34, 197, 94, 0.15);
+    --bad: #f43f5e;
+    --bad-dim: rgba(244, 63, 94, 0.16);
+    --warn: #f59e0b;
+    --warn-dim: rgba(245, 158, 11, 0.16);
+    --m5: #60a5fa;
+    --m11: #34d399;
+    --shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-dim: rgba(2, 132, 199, 0.1);
+    --good: #16a34a;
+    --good-dim: rgba(22, 163, 74, 0.12);
+    --bad: #e11d48;
+    --bad-dim: rgba(225, 29, 72, 0.1);
+    --warn: #d97706;
+    --warn-dim: rgba(217, 119, 6, 0.12);
+    --m5: #2563eb;
+    --m11: #059669;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.3px;
+  }
+  .brand .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  button {
+    font: inherit;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 13px;
+    cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #082f49;
+    font-weight: 700;
+  }
+  [data-theme="light"] button.primary { color: #fff; }
+  button.danger {
+    border-color: rgba(244, 63, 94, 0.45);
+    color: var(--bad);
+  }
+  button.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.hidden { display: none; }
+  .modal-card {
+    width: 100%;
+    max-width: 520px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  }
+  .modal-card h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+  }
+  .modal-card .modal-desc {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .modal-card textarea {
+    width: 100%;
+    min-height: 130px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .modal-msg {
+    margin-top: 10px;
+    font-size: 13px;
+    min-height: 18px;
+    color: var(--accent);
+  }
+  .modal-msg.err { color: var(--bad); }
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .stat .label { font-size: 12px; color: var(--muted); }
+  .stat .value { font-size: 22px; font-weight: 800; margin-top: 2px; }
+  .stat.good .value { color: var(--good); }
+  .stat.bad .value { color: var(--bad); }
+  .stat.accent .value { color: var(--accent); }
+
+  .progress-wrap {
+    height: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 16px;
+  }
+  .prog-good { background: var(--good); transition: width 0.25s ease; }
+  .prog-bad { background: var(--bad); transition: width 0.25s ease; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-group button {
+    padding: 6px 11px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  .card-stage {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    box-shadow: var(--shadow);
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+  }
+  .badge.m5 { color: var(--m5); border-color: rgba(96, 165, 250, 0.45); background: rgba(96, 165, 250, 0.12); }
+  .badge.m11 { color: var(--m11); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.12); }
+  .badge.bad { color: var(--bad); border-color: rgba(244, 63, 94, 0.45); background: var(--bad-dim); }
+  .badge.good { color: var(--good); border-color: rgba(34, 197, 94, 0.45); background: var(--good-dim); }
+  .badge.exam { color: #fbbf24; border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.16); }
+  .badge.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.5); background: var(--warn-dim); }
+
+  .question {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin: 12px 0 18px;
+    letter-spacing: 0.2px;
+  }
+  .answer-box {
+    border-top: 1px dashed var(--border);
+    padding-top: 18px;
+    margin-top: 8px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .answer-hidden {
+    text-align: center;
+    color: var(--muted);
+    font-size: 15px;
+    padding: 18px;
+    background: var(--panel-2);
+    border-radius: 12px;
+    border: 1px dashed var(--border);
+  }
+  .answer-text {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1.4;
+  }
+  .note-text {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    background: var(--panel-2);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border-left: 3px solid var(--accent);
+  }
+  .note-text.warn {
+    color: var(--text);
+    background: var(--warn-dim);
+    border-left-color: var(--warn);
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .controls button {
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 12px;
+  }
+  .btn-reveal {
+    grid-column: 1 / -1;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #082f49;
+  }
+  [data-theme="light"] .btn-reveal { color: #fff; }
+  .btn-bad {
+    background: var(--bad-dim);
+    border-color: rgba(244, 63, 94, 0.5);
+    color: var(--bad);
+  }
+  .btn-good {
+    background: var(--good-dim);
+    border-color: rgba(34, 197, 94, 0.5);
+    color: var(--good);
+  }
+  .sub-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .kbd {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .empty-state h2 { margin-top: 0; }
+
+  .rule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .rule-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .rule-card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rule-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+  }
+  .rule-card li { margin-bottom: 6px; }
+  .rule-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .rule-card th, .rule-card td {
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .rule-card th { color: var(--muted); font-weight: 700; }
+
+  .list-search {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    margin-bottom: 12px;
+  }
+  .list-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  .list-table th, .list-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .list-table th {
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .list-table tr:last-child td { border-bottom: none; }
+  .hidden { display: none !important; }
+
+  .q-table-wrap { overflow-x: auto; border-radius: 12px; }
+
+  @media (max-width: 640px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .question { font-size: 20px; }
+    .answer-text { font-size: 19px; }
+    .card-stage { padding: 18px 16px; }
+  }
+  /* === iPhone / 行動裝置單手優化 === */
+  html { -webkit-text-size-adjust: 100%; }
+  button, .card-stage {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .app {
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .nav-tabs, .filter-group {
+    -webkit-overflow-scrolling: touch;
+  }
+  .list-search { font-size: 16px; } /* 防止 iOS 聚焦自動放大 */
+  @media (max-width: 640px) {
+    .brand h1 { font-size: 18px; }
+    .brand .sub { font-size: 12px; }
+    .nav-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .nav-tabs button { flex: 0 0 auto; white-space: nowrap; min-height: 42px; }
+    .toolbar { padding: 8px 10px; }
+    .filter-group {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .filter-group button { flex: 0 0 auto; white-space: nowrap; min-height: 40px; }
+    .card-stage {
+      min-height: 250px;
+      padding: 18px 16px;
+      margin-bottom: 92px;
+    }
+    .controls {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 40;
+      margin-top: 0;
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+    [data-theme="light"] .controls {
+      background: rgba(241, 245, 249, 0.95);
+    }
+    .controls button {
+      min-height: 50px;
+      font-size: 15px;
+      padding: 10px 12px;
+    }
+    .sub-controls {
+      margin-bottom: 92px;
+      font-size: 12px;
+    }
+    .sub-controls .kbd { display: none; }
+    body.no-practice .controls { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>M5 &amp; M11 考古題一日衝刺</h1>
+      <div class="sub">M5 &amp; M11A 去重總題庫（含公告必考例題）・支援 iPhone 單手滑動・進度自動保存</div>
+    </div>
+    <div class="header-actions">
+      <button id="btnSync" title="匯出／匯入進度">匯出／匯入</button>
+      <button id="btnTheme" title="切換深/淺色">淺色模式</button>
+      <button id="btnReset" class="danger">重置進度</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="active" data-tab="practice">抽卡練習</button>
+    <button data-tab="rules">L1 規則速記卡</button>
+    <button data-tab="quarantine">L3 疑似錯答防雷區</button>
+    <button data-tab="browse">全部題庫速查</button>
+  </div>
+
+  <!-- PRACTICE TAB -->
+  <section id="tab-practice">
+    <div class="stats-grid">
+      <div class="stat accent"><div class="label">目前篩選</div><div class="value" id="statTotal">0</div></div>
+      <div class="stat good"><div class="label">已掌握</div><div class="value" id="statGood">0</div></div>
+      <div class="stat bad"><div class="label">紅盒待重測</div><div class="value" id="statBad">0</div></div>
+      <div class="stat"><div class="label">未作答</div><div class="value" id="statNew">0</div></div>
+    </div>
+
+    <div class="progress-wrap" aria-label="進度條">
+      <div class="prog-good" id="progGood" style="width:0%"></div>
+      <div class="prog-bad" id="progBad" style="width:0%"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-group" id="modFilters">
+        <button class="active" data-mod="ALL">M5 + M11 混測</button>
+        <button data-mod="EXAM">🔥 公告必考例題</button>
+        <button data-mod="M5">只練 M5</button>
+        <button data-mod="M11">只練 M11</button>
+      </div>
+      <div class="filter-group" id="statusFilters">
+        <button class="active" data-status="TODO">未掌握（新題＋紅盒）</button>
+        <button data-status="RED">只刷紅盒</button>
+        <button data-status="ALL">全部重刷</button>
+        <button id="btnShuffle">隨機洗牌</button>
+      </div>
+    </div>
+
+    <div id="stageWrap">
+      <div class="card-stage" id="cardStage" title="點擊翻開答案">
+        <div class="card-meta">
+          <div class="badges" id="cardBadges"></div>
+          <div id="cardCounter">0 / 0</div>
+        </div>
+        <div class="question" id="cardQ"></div>
+        <div class="answer-box" id="answerBox">
+          <div class="answer-hidden" id="answerHidden">點擊卡片或按 <span class="kbd">Space</span> 顯示正解</div>
+          <div class="hidden" id="answerShown">
+            <div class="answer-text" id="cardA"></div>
+            <div class="note-text hidden" id="cardNote"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls" id="cardControls">
+        <button class="btn-reveal" id="btnReveal">顯示答案（Space）</button>
+        <button class="btn-bad hidden" id="btnBad">不會 / 遲疑 → 丟進紅盒（1）</button>
+        <button class="btn-good hidden" id="btnGood">秒答對 → 標記掌握（2）</button>
+      </div>
+
+      <div class="sub-controls">
+        <div>
+          快捷鍵：<span class="kbd">Space</span> 翻開
+          <span class="kbd">1</span> 紅盒
+          <span class="kbd">2</span> 掌握
+          <span class="kbd">←</span>/<span class="kbd">→</span> 切換
+        </div>
+        <div>
+          <button id="btnPrev" style="padding:4px 10px;font-size:12px;">← 上一題</button>
+          <button id="btnNext" style="padding:4px 10px;font-size:12px;">下一題 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state hidden" id="emptyState">
+      <h2 id="emptyTitle">這個篩選已全部完成 🎉</h2>
+      <p id="emptyDesc" style="color:var(--muted);">可以切換到「只刷紅盒」或「全部重刷」再強化一輪。</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+        <button class="primary" id="btnEmptyRed">只刷紅盒</button>
+        <button id="btnEmptyAll">全部重刷</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULES TAB -->
+  <section id="tab-rules" class="hidden">
+    <div class="rule-grid" id="rulesContainer"></div>
+  </section>
+
+  <!-- QUARANTINE TAB -->
+  <section id="tab-quarantine" class="hidden">
+    <div class="rule-card" style="margin-bottom:14px;">
+      <h3><span>⚠️ L3 隔離防雷說明</span><span class="badge warn">不要盲背</span></h3>
+      <p style="margin:0;font-size:14px;color:var(--muted);">
+        以下題目來自原始題庫 <code>Module 05</code> 與 <code>Module 11</code>，經比對發現<strong>題庫原答與標準工程原理相反、前後自相矛盾、或選項殘缺</strong>。建議考前單獨核對你們考場是以「原題庫答案」還是「正確原理」給分。
+      </p>
+    </div>
+    <div class="q-table-wrap">
+      <table class="list-table" id="quarantineTable">
+        <thead>
+          <tr><th style="width:90px;">來源</th><th style="width:26%;">題目摘要</th><th style="width:24%;">題庫原答</th><th>疑點 / 正確原理提醒</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BROWSE TAB -->
+  <section id="tab-browse" class="hidden">
+    <input type="text" class="list-search" id="searchInput" placeholder="搜尋關鍵字（例如：ARINC、outflow、光纖、Ni-Cad、2.5D、DO-160）…">
+    <div class="q-table-wrap">
+      <table class="list-table" id="browseTable">
+        <thead>
+          <tr><th style="width:95px;">模組/題號</th><th style="width:120px;">分類</th><th>觸發問題</th><th>唯一正解錨點</th><th style="width:85px;">狀態</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div id="syncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+  <div class="modal-card">
+    <h2 id="syncModalTitle">匯出／匯入學習進度</h2>
+    <p class="modal-desc">複製下方進度碼傳到另一台裝置（例如電腦 ⇄ iPhone），貼上後按「合併匯入」或「覆蓋匯入」即可同步紅盒與已掌握狀態。</p>
+    <textarea id="syncText" spellcheck="false" placeholder="進度碼會顯示在這裡，或直接貼上來自另一台裝置的進度碼…"></textarea>
+    <div id="syncMsg" class="modal-msg" aria-live="polite"></div>
+    <div class="modal-actions">
+      <button id="btnSyncCopy" class="primary">複製進度碼</button>
+      <button id="btnSyncMerge">合併匯入</button>
+      <button id="btnSyncReplace" class="danger">覆蓋匯入</button>
+      <button id="btnSyncClose" style="margin-left:auto;">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// === L1 規則速記卡 ===
+const RULES = [
+  {
+    mod: "M5", title: "1. 進制轉換與 2 的補數（免背 17 題）",
+    html: `<ul>
+      <li><b>8421 法</b>：二進位由右向左位權為 1, 2, 4, 8, 16, 32, 64, 128, 256, 512</li>
+      <li>八進位 ↔ 二進位：<b>1 碼對 3 位元</b>（例：<code>376(8) = 011 111 110</code>）</li>
+      <li>十六進位 ↔ 二進位：<b>1 碼對 4 位元</b>（例：<code>5C = 0101 1100</code>；<code>AL</code> 為低位元組 <code>FEh = 11111110</code>）</li>
+      <li><b>2 的補數</b>：各位元 0/1 反相後 <b>+1</b>（例：<code>10110 → 01001+1 = 01010</code>）</li>
+      <li><code>n</code> 位元變化數 = <code>2^n</code>（3 bit = 8 種變化 / 計數週期 8）</li>
+    </ul>`
+  },
+  {
+    mod: "M5", title: "2. 多工 / 編解碼 / 選擇線（免背 18 題）",
+    html: `<ul>
+      <li><b>公式</b>：<code>n</code> 條選擇/位址線 ↔ <code>2^n</code> 條資料線（4 選 1 → 2 線；8 線 → 3 線；16 輸出 → 4 線）</li>
+      <li><b>MUX（多工器）</b> = Data Selector（多選一）</li>
+      <li><b>DEMUX（解多工器）</b> = Data Distributor（一分多 / 單入多出）</li>
+      <li><b>BCD → 七段顯示器</b>：用 <b>Decoder（解碼器）</b>；1 位十進制需 <b>4 bits</b></li>
+      <li><b>並串轉換</b>：用 <b>Shift Register（移位暫存器）</b></li>
+      <li><b>D-FF</b> 作閂（Latch）；<b>JK-FF</b> 雙 1 反向（Toggle）</li>
+    </ul>`
+  },
+  {
+    mod: "M5", title: "3. ARINC 429 vs 629 雙欄對比（免背 21 題）",
+    html: `<table>
+      <tr><th>項目</th><th>ARINC 429</th><th>ARINC 629</th></tr>
+      <tr><td>架構</td><td>單發多收、2 線串列</td><td>多發多收、可跨多匯流排</td></tr>
+      <tr><td>耦合方式</td><td>直接電氣連接</td><td><b>感應耦合（E-Core）</b>、最多 120 個</td></tr>
+      <tr><td>終端電阻</td><td>—</td><td><b>130 Ω</b></td></tr>
+      <tr><td>編碼/資料</td><td>雙向歸零碼（BPRZ）、BCD；高電位 <b>5–10V</b></td><td>電流/電壓/光纖 3 模式</td></tr>
+      <tr><td>字元/間隔</td><td>32 bits；間隔 <b>4–8 bits</b>；奇數同位檢查</td><td>傳輸間隔每個終端相同</td></tr>
+      <tr><td>Label 基數</td><td><b>八進位（Base 8）</b>，表資料內容</td><td>—</td></tr>
+    </table>`
+  },
+  {
+    mod: "M5", title: "4. 法規文件對照（RTCA vs EUROCAE）",
+    html: `<table>
+      <tr><th>對象</th><th>RTCA（美）</th><th>EUROCAE（歐）</th></tr>
+      <tr><td>機載<b>軟體</b>安全</td><td><b>DO-178B</b></td><td><b>ED-12</b></td></tr>
+      <tr><td>航電<b>硬體環境測試</b></td><td><b>DO-160</b></td><td><b>ED-14</b></td></tr>
+      <tr><td>硬體設計保證</td><td><b>DO-254</b></td><td>—</td></tr>
+      <tr><td>最低操作性能標準</td><td colspan="2"><b>MOPS</b>（Minimum Operating &amp; Performance Standards）</td></tr>
+    </table>`
+  },
+  {
+    mod: "M5", title: "5. 光纖・ESD・EMI・HIRF",
+    html: `<ul>
+      <li><b>光纖原理</b>：內部全反射；典型波長 <b>1.3 μm</b>；發射器＝<b>低功率雷射二極體</b></li>
+      <li><b>無中繼最遠距離</b>：<b>單模光纖（Single mode）</b></li>
+      <li><b>接頭標準</b>：插座紅環須被螺母覆蓋至少 <b>75%</b></li>
+      <li><b>EMI 減低</b>：屏蔽、搭接、濾波（Screening, Bonding, Filtering）</li>
+      <li><b>HIRF</b>：強到足以危害設備或活體的射頻能量</li>
+      <li><b>ESD 防護</b>：避免<b>乾燥</b>環境；手腕帶電阻 <b>0.25–1.5 MΩ</b>；運送用導電材料（銀色金屬化袋＋黑色防靜電袋）</li>
+    </ul>`
+  },
+  {
+    mod: "M11", title: "6. 客艙加壓閥件分工（最高頻！）",
+    html: `<table>
+      <tr><th>元件</th><th>核心任務</th></tr>
+      <tr><td><b>Outflow / Discharge Valve</b></td><td>調節洩氣速率＝正常控制客艙高度；落地 squat switch 壓縮時<b>打開</b></td></tr>
+      <tr><td><b>Safety Relief Valve</b></td><td>防<b>正超壓</b>（最大差壓控制失效時的保險，洩壓點高於 outflow valve）</td></tr>
+      <tr><td><b>Inward / Negative Relief Valve</b></td><td>防<b>負差壓</b>（客艙壓 &lt; 外界）；彈簧預置<b>關閉</b></td></tr>
+      <tr><td><b>Delivery Duct Check Valve</b></td><td>加壓源失效時，防止<b>突然失壓</b></td></tr>
+      <tr><td><b>Cabin Pressure Regulator</b></td><td>由<b>客艙高度</b>控制；爬升率過大 → 外流閥<b>關快一點</b></td></tr>
+    </table>`
+  },
+  {
+    mod: "M11", title: "7. 空調・氣動・液壓保護機制",
+    html: `<ul>
+      <li><b>Air-Cycle（空氣循環）</b>：熱交換器 → 壓縮器 → 第二級熱交換器 → 渦輪膨脹降溫（積水器在<b>渦輪入口</b>）</li>
+      <li><b>Freon 蒸氣循環</b>：膨脹閥降<b>液體</b>冷媒壓力；視窗<b>無氣泡</b>＝填充適量</li>
+      <li><b>Cross-bleed valve</b>：隔絕左右翼氣動管路；<b>PRSOV/PRV</b> 調到 <b>45 PSI</b></li>
+      <li><b>Hydraulic Fuse</b>：管路破裂時限制液壓油流失（裝在 brake servo valve 與 brake 之間）</li>
+      <li><b>Pressurized Reservoir</b>：防止液壓泵<b>穴蝕（cavitation）</b></li>
+      <li><b>Skydrol 密封</b>：<b>丁基橡膠（Butyl）、EPR、Teflon</b>（禁天然橡膠）</li>
+    </ul>`
+  },
+  {
+    mod: "M11", title: "8. M11 必背數字常數總表",
+    html: `<table>
+      <tr><th>常數項目</th><th>答案</th></tr>
+      <tr><td>國際 VHF 緊急頻率</td><td><b>121.5 MHz</b></td></tr>
+      <tr><td>FMS 導航資料庫更新週期</td><td><b>28 天</b></td></tr>
+      <tr><td>無加壓靜壓系統漏氣上限</td><td><b>100 ft / min</b></td></tr>
+      <tr><td>無線電高度表軌跡起始</td><td><b>2,500 ft</b></td></tr>
+      <tr><td>必須使用加壓系統高度</td><td><b>8,000 ft 以上</b></td></tr>
+      <tr><td>發動機滅火瓶充氮壓力（15°C）</td><td><b>600 psi</b></td></tr>
+      <tr><td>燃油膨脹空間 / 客艙最低濕度</td><td><b>2%</b> / <b>30%</b></td></tr>
+      <tr><td>手折軟鋁管最大管徑</td><td><b>1/4 in</b></td></tr>
+      <tr><td>MS20426 鉚釘邊距 / 逃生燈間距</td><td><b>2.5D</b> / <b>40 吋</b></td></tr>
+      <tr><td>亞克力面板清洗水溫上限</td><td><b>104°F</b></td></tr>
+      <tr><td>飛機噴漆理想溫濕度</td><td><b>15–25°C, &lt;75%</b></td></tr>
+    </table>`
+  }
+];
+
+// === L2 去重後精選高頻主動抽卡（題幹極短化，無干擾項）===
+// 格式: { id, mod, cat, q, a, note? }
+const CARDS = [
+  // ---- Module 05 ----
+  { id:"M5-1", mod:"M5", cat:"EMI/ESD", q:"減低電磁干擾（EMI）的三種方式？", a:"屏蔽、粘合（搭接）、過濾", note:"screening, bonding and filtering" },
+  { id:"M5-4", mod:"M5", cat:"ARINC", q:"B777 ARINC 629 最長匯流排電纜一起屏蔽的目的？", a:"防止信號洩漏（prevent signal leakage）" },
+  { id:"M5-5", mod:"M5", cat:"儀表", q:"示波器可用來量測哪兩種電訊號？", a:"電壓與頻率" },
+  { id:"M5-6", mod:"M5", cat:"ARINC", q:"ARINC 629 資料匯流排終端電阻值？", a:"130 Ω" },
+  { id:"M5-7", mod:"M5", cat:"軟體安全", q:"軟體故障造成重大安全衝擊或致命傷害，屬哪一等級？", a:"危害的故障（hazardous failure）" },
+  { id:"M5-9", mod:"M5", cat:"ARINC", q:"電流模式耦合器中 E-Core 的目的？", a:"將信號耦合到資料匯流排", note:"同題：M5 #254" },
+  { id:"M5-10", mod:"M5", cat:"進制", q:"十六進位 5C 的二進位是？", a:"1011100", note:"5=0101, C=1100" },
+  { id:"M5-11", mod:"M5", cat:"電腦架構", q:"用來指明「記憶體位置」的匯流排？", a:"位址匯流排（address bus）", note:"同題：M5 #24" },
+  { id:"M5-12", mod:"M5", cat:"進制", q:"二進位 110010 的十進位是？", a:"50", note:"32+16+2=50；同題：M5 #43" },
+  { id:"M5-13", mod:"M5", cat:"ARINC", q:"ARINC 629 每條資料匯流排最多幾個電流模式耦合器？", a:"120 個" },
+  { id:"M5-14", mod:"M5", cat:"類比數位", q:"循進式（successive approximation）ADC 內常用的 DAC 類型？", a:"二進位權重型（binary weighted）", exam:true, code:"0020881" },
+  { id:"M5-15", mod:"M5", cat:"邏輯閘", q:"NOR 閘的兩個輸入都反向後，等同哪種閘？", a:"AND 閘", note:"迪摩根定律" },
+  { id:"M5-19", mod:"M5", cat:"進制", q:"二進位 1001010110 的十進位是？", a:"598", note:"512+64+16+4+2=598" },
+  { id:"M5-21", mod:"M5", cat:"類比數位", q:"雙極性 ADC 輸出中，MSB=1 代表？", a:"負輸入電壓", exam:true, code:"0020866" },
+  { id:"M5-23", mod:"M5", cat:"光纖/網路", q:"光纖分佈介面（FDDI）最高傳輸率？", a:"100 Mbps" },
+  { id:"M5-25", mod:"M5", cat:"多工/解碼", q:"多工器（Multiplexer）的另兩個名稱？", a:"MUX 與 Data Selector（資料選擇器）" },
+  { id:"M5-27", mod:"M5", cat:"電腦架構", q:"題庫舉例的小型積體電路是？", a:"控制處理器（CPU / control processor unit）" },
+  { id:"M5-28", mod:"M5", cat:"儀表", q:"萬用電表測什麼時必須加「分流器（shunt）」？", a:"高電流" },
+  { id:"M5-29", mod:"M5", cat:"法規文件", q:"ED-12 是什麼文件？", a:"EUROCAE 機載系統軟體安全文件", note:"對應美規 RTCA DO-178" },
+  { id:"M5-30", mod:"M5", cat:"ARINC", q:"ARINC 429 的高電壓基準？", a:"5 – 10 V" },
+  { id:"M5-31", mod:"M5", cat:"航電顯示", q:"機長邊一個 EFIS 顯示器故障會怎樣？", a:"資訊可轉移到另一個 EFIS 顯示器" },
+  { id:"M5-32", mod:"M5", cat:"記憶體", q:"EPROM 全名？", a:"可擦拭可程式化唯讀記憶體（Erasable PROM）" },
+  { id:"M5-33", mod:"M5", cat:"進制", q:"八進位 376 轉成二進位？", a:"011 111 110" },
+  { id:"M5-35", mod:"M5", cat:"軟體安全", q:"核心/操作軟體與資料庫在同一區塊，更新資料庫時何者為真？", a:"(1)全部軟體更換 (3)只有授權人可更換" },
+  { id:"M5-36", mod:"M5", cat:"訊號", q:"諧波（harmonics）的振幅會如何變化？", a:"隨諧波頻率次序衰減（decay）" },
+  { id:"M5-38", mod:"M5", cat:"ARINC", q:"ARINC 629 匯流排如何收發資料？", a:"感應耦合（inductive coupling）", note:"同題：M5 #150" },
+  { id:"M5-39", mod:"M5", cat:"EMI/ESD", q:"什麼設備完全不受電磁干擾（EMI）影響？", a:"光纖（fiber optics）" },
+  { id:"M5-40", mod:"M5", cat:"進制", q:"十進位 29 的二進位？", a:"11101（00011101）", note:"16+8+4+1=29；同題：M5 #199", exam:true, code:"0020819" },
+  { id:"M5-41", mod:"M5", cat:"EMI/ESD", q:"靜電導電袋的主要材料？", a:"鋁箔（PET）" },
+  { id:"M5-44", mod:"M5", cat:"訊號", q:"數位信號可表示為？", a:"一系列的整數（series of integers）" },
+  { id:"M5-45", mod:"M5", cat:"航電顯示", q:"CRT 陰極射線管 X 極板與 Y 極板的作用？", a:"X 水平移動，Y 垂直移動" },
+  { id:"M5-47", mod:"M5", cat:"航電顯示", q:"PFD（主飛行顯示器）顯示哪些資訊？", a:"高度、姿態、垂直速度、航向", exam:true, code:"0020994" },
+  { id:"M5-49", mod:"M5", cat:"電腦架構", q:"CPU 操作所需程式儲存在哪？", a:"記憶體（memory unit）" },
+  { id:"M5-50", mod:"M5", cat:"電腦架構", q:"執行實際加減運算的是電腦哪一部分？", a:"中央處理單元（CPU）" },
+  { id:"M5-52", mod:"M5", cat:"EMI/ESD", q:"研究電磁能量不必要影響的分支科學叫？", a:"EMC（電磁相容性）" },
+  { id:"M5-53", mod:"M5", cat:"邏輯閘", q:"用邏輯閘組合計算二進位數之和的裝置？", a:"加法器（adder）" },
+  { id:"M5-57", mod:"M5", cat:"EMI/ESD", q:"依 ESDS 規範，運送 ESD 元件用哪兩種袋？", a:"銀色金屬化包裝袋＋黑色防靜電袋" },
+  { id:"M5-58", mod:"M5", cat:"進制", q:"十進位 345 的二進位？", a:"101011001", note:"256+64+16+8+1=345" },
+  { id:"M5-59", mod:"M5", cat:"電腦架構", q:"何者「不是」ALU 的功能？", a:"補充資料字元" },
+  { id:"M5-60", mod:"M5", cat:"光纖", q:"適合光纖使用的光發射器？", a:"低功率雷射二極體（low-power laser diode）" },
+  { id:"M5-61", mod:"M5", cat:"航電顯示", q:"IRS（慣性參考系統）提供哪些輸出？", a:"姿態、航向、地速、垂直速度" },
+  { id:"M5-65", mod:"M5", cat:"航電顯示", q:"ECAM 上層顯示器提供什麼？", a:"發動機參數" },
+  { id:"M5-66", mod:"M5", cat:"航電顯示", q:"控制中心透過 ACARS 取得飛機維修狀況還需什麼系統？", a:"CMS ＋ VHF/衛星通訊系統" },
+  { id:"M5-67", mod:"M5", cat:"進制", q:"二進位 1100001 − 101100 ＝？", a:"110101", note:"97 − 44 = 53" },
+  { id:"M5-68", mod:"M5", cat:"進制", q:"十進位 7 轉二進位？", a:"111" },
+  { id:"M5-69", mod:"M5", cat:"邏輯閘", q:"AND 閘輸出為 1 的條件？", a:"輸入兩個皆為 1（全部為真）", note:"同題：M5 #183, #193", exam:true, code:"0048542" },
+  { id:"M5-71", mod:"M5", cat:"多工/解碼", q:"4 擇 1 多工器至少需幾條選擇信號？", a:"2 條" },
+  { id:"M5-72", mod:"M5", cat:"航電顯示", q:"駕駛艙內讀取維修資料的方式？", a:"MCDU ＋ 列印報告（printed reports）" },
+  { id:"M5-73", mod:"M5", cat:"軟體安全", q:"安裝新軟體到 LRU 前必要的預防措施？", a:"確認僅授權軟體安裝，且不影響其他系統" },
+  { id:"M5-74", mod:"M5", cat:"航電顯示", q:"ECAM 的主要功能？", a:"監控一般操作數據，顯示警告與系統資訊", note:"同題：M5 #126" },
+  { id:"M5-75", mod:"M5", cat:"電腦架構", q:"ALU 的功用？", a:"CPU 內執行算術與邏輯運算的部分" },
+  { id:"M5-77", mod:"M5", cat:"ARINC", q:"飛機可否同時使用 ARINC 629 與 429？", a:"可以，經由介面卡檔案與信號閘道", exam:true, code:"0048484" },
+  { id:"M5-78", mod:"M5", cat:"記憶體", q:"飛機導航資料庫使用的記憶體類型？", a:"EPROM" },
+  { id:"M5-79", mod:"M5", cat:"法規文件", q:"MOPS 代表？", a:"Minimum Operating and Performance Standards" },
+  { id:"M5-80", mod:"M5", cat:"航電顯示", q:"EFIS 組件間的資料傳輸型態？", a:"數位信號（digital signals）" },
+  { id:"M5-81", mod:"M5", cat:"記憶體", q:"平行暫存器（parallel register）的特點？", a:"讀取每一位元時需同時儲存" },
+  { id:"M5-84", mod:"M5", cat:"記憶體", q:"可作為靜態記憶體儲存的裝置？（DRAM/SRAM/ROM）", a:"SRAM 與 ROM（2 和 3）" },
+  { id:"M5-85", mod:"M5", cat:"進制", q:"十六進位 16 轉十進位？", a:"22", note:"16+6=22" },
+  { id:"M5-86", mod:"M5", cat:"邏輯閘", q:"雙 1 輸出反向、雙 0 保持原狀的正反器是？", a:"JK Flip-Flop" },
+  { id:"M5-87", mod:"M5", cat:"邏輯閘", q:"12V 供電的 CMOS 閘，輸入 1V 視為？", a:"邏輯 0" },
+  { id:"M5-88", mod:"M5", cat:"ARINC", q:"LRU 可否在多於 1 條 ARINC 629 匯流排收發？", a:"是的（yes）" },
+  { id:"M5-89", mod:"M5", cat:"ARINC", q:"ARINC 629 終端傳出間隔（TI）？", a:"每個終端之傳輸間隔皆相同" },
+  { id:"M5-91", mod:"M5", cat:"電腦架構", q:"CPU 需要時脈（clock）來決定什麼？", a:"操作速度（speed of operation）" },
+  { id:"M5-93", mod:"M5", cat:"電腦架構", q:"PIA（周邊裝置介面轉接器）的功能？", a:"提供微處理器並型 I/O 介面能力" },
+  { id:"M5-94", mod:"M5", cat:"電腦架構", q:"X86 處理器使用記憶分區（segmentation）是為了？", a:"延伸位址範圍" },
+  { id:"M5-95", mod:"M5", cat:"ARINC", q:"ARINC 629 網路使用哪幾種傳輸模式？", a:"電流、電壓、光纖（三者皆有）" },
+  { id:"M5-96", mod:"M5", cat:"光纖", q:"無中繼器時傳輸距離最遠的光纖？", a:"單模光纖（single mode）" },
+  { id:"M5-97", mod:"M5", cat:"電腦架構", q:"哪種電腦裝置需要使用類比訊號？", a:"揚聲器（speaker）" },
+  { id:"M5-98", mod:"M5", cat:"法規文件", q:"RTCA 認證機載軟體遵循的文件？", a:"DO-178B" },
+  { id:"M5-99", mod:"M5", cat:"ARINC", q:"ARINC 629 中 LRU 如何傳送？", a:"一個傳送、一個接收" },
+  { id:"M5-100", mod:"M5", cat:"EMI/ESD", q:"ESD 防靜電手腕帶的電阻值範圍？", a:"0.25 – 1.5 MΩ" },
+  { id:"M5-101", mod:"M5", cat:"訊號", q:"何謂頻譜（frequency spectrum）？", a:"頻率與振幅之關係" },
+  { id:"M5-102", mod:"M5", cat:"ARINC", q:"ARINC 429 接收器如何知道下一個 32-bit 字元開始？", a:"4 – 8 bits 間距（gap）後", exam:true, code:"0027082" },
+  { id:"M5-103", mod:"M5", cat:"電腦架構", q:"ALU 中乘法如何達成？", a:"由加法（by addition）" },
+  { id:"M5-104", mod:"M5", cat:"軟體安全", q:"EEC 軟體載入的最後階段？", a:"確認所上載的軟體（verifying）" },
+  { id:"M5-106", mod:"M5", cat:"ARINC", q:"ARINC 429 使用哪種編碼方式？", a:"雙向傳輸歸零編碼（BPRZ）" },
+  { id:"M5-107", mod:"M5", cat:"航電顯示", q:"顯示器綠色電子束失效時，哪種顏色無法顯示？", a:"黃色（紅＋綠＝黃）" },
+  { id:"M5-108", mod:"M5", cat:"多工/解碼", q:"單一輸入、多重輸出轉換裝置是？", a:"解多工器（demultiplexer）" },
+  { id:"M5-109", mod:"M5", cat:"航電顯示", q:"紀錄重要操作參數監控發動機問題的裝置？", a:"ACMS（飛機狀態監控系統）" },
+  { id:"M5-110", mod:"M5", cat:"電腦架構", q:"什麼是 interactive computer？", a:"依操作員輸入執行不同任務的電腦" },
+  { id:"M5-111", mod:"M5", cat:"多工/解碼", q:"將串聯轉並聯、並聯轉串聯的設備？", a:"移位暫存器（Shift Register）" },
+  { id:"M5-113", mod:"M5", cat:"航電顯示", q:"ACMS 與 DFDR 的差異？", a:"ACMS 監控重要數據；DFDR 記錄法規規定資料" },
+  { id:"M5-114", mod:"M5", cat:"光纖", q:"光纖中光波的典型波長？", a:"1.3 μm" },
+  { id:"M5-116", mod:"M5", cat:"航電顯示", q:"導航顯示器（ND）顯示哪些資訊？", a:"飛行計畫、飛機航向、TCAS 顯示" },
+  { id:"M5-118", mod:"M5", cat:"EMI/ESD", q:"雙絞線的設計目的？", a:"極小化相鄰對線間之干擾" },
+  { id:"M5-119", mod:"M5", cat:"航電顯示", q:"若 IRU 計算功能中斷，會持續提供什麼資料？", a:"姿態（attitude）" },
+  { id:"M5-120", mod:"M5", cat:"EMI/ESD", q:"足以對設備或活體產生不利影響的射頻能量強度？", a:"HIRF（高強度輻射場）", note:"同題：M5 #189" },
+  { id:"M5-121", mod:"M5", cat:"記憶體", q:"任何資料可隨機讀取的記憶體？", a:"隨機存取記憶體（RAM）" },
+  { id:"M5-122", mod:"M5", cat:"多工/解碼", q:"格雷碼（Gray code）編碼器將什麼轉換？", a:"類比 → 數位" },
+  { id:"M5-123", mod:"M5", cat:"多工/解碼", q:"4 條輸出線的編碼器，最多幾條獨立輸入線？", a:"16 條（2^4）" },
+  { id:"M5-124", mod:"M5", cat:"航電顯示", q:"彩色 CRT 顯示器裡有幾個陰極？", a:"3 個（R/G/B）" },
+  { id:"M5-125", mod:"M5", cat:"邏輯閘", q:"二進位計數器每一級的時脈輸入來自？", a:"前一級的輸出 Q" },
+  { id:"M5-128", mod:"M5", cat:"ARINC", q:"數位匯流排（digital bus）定義？", a:"數位裝置間用於交換數位資訊的路徑", exam:true, code:"0021111" },
+  { id:"M5-129", mod:"M5", cat:"ARINC", q:"ARINC 429 字元的 Label（標記）表示？", a:"資料字元的內容", exam:true, code:"0048467" },
+  { id:"M5-132", mod:"M5", cat:"航電顯示", q:"水平狀態指示器（HSI）使用來自哪個接收器的資訊？", a:"VOR 接收器" },
+  { id:"M5-134", mod:"M5", cat:"航電顯示", q:"CRT 全面積掃描由何者控制？", a:"X-Y 偏掃板" },
+  { id:"M5-135", mod:"M5", cat:"EMI/ESD", q:"摩擦產生靜電時帶負電的材料？", a:"聚酯纖維（polyester）" },
+  { id:"M5-136", mod:"M5", cat:"多工/解碼", q:"3 條輸入線解碼器最多幾條輸出線？", a:"8 條（2^3）" },
+  { id:"M5-138", mod:"M5", cat:"航電顯示", q:"ECAM 與 EICAS 的差異？", a:"功能相同，不同製造商（Airbus vs Boeing）" },
+  { id:"M5-140", mod:"M5", cat:"進制", q:"十進位 37 的 BCD 碼？", a:"0011 0111" },
+  { id:"M5-141", mod:"M5", cat:"航電顯示", q:"LCD 基本色彩（RGB）靠什麼產生？", a:"過濾器（filter）" },
+  { id:"M5-142", mod:"M5", cat:"航電顯示", q:"駕駛員抱怨顯示器畫質問題時最佳反應？", a:"從 CMC 選擇測試圖樣與其他顯示器比較" },
+  { id:"M5-144", mod:"M5", cat:"電腦架構", q:"微處理器內作為暫存記憶體的是？", a:"暫存器（Register）" },
+  { id:"M5-145", mod:"M5", cat:"航電顯示", q:"人眼對何種光線最敏感？", a:"綠光（green light）" },
+  { id:"M5-146", mod:"M5", cat:"光纖", q:"頻寬最廣的數據傳輸媒介？", a:"光纖傳輸（fiber optics）" },
+  { id:"M5-147", mod:"M5", cat:"航電顯示", q:"ACARS 的 Downlink？", a:"用 VHF/HF 從飛機傳到地面" },
+  { id:"M5-148", mod:"M5", cat:"進制", q:"二進位編碼十進位數（BCD）最低格式？", a:"兩倍多的四個位元組（4-bit 單位）" },
+  { id:"M5-149", mod:"M5", cat:"航電顯示", q:"七段顯示器無法顯示哪個字母？", a:"K" },
+  { id:"M5-154", mod:"M5", cat:"進制", q:"執行 MOV AX, 07FEh 後，AL 暫存器的二進位？", a:"11111110", note:"AL = 低位元組 FEh" },
+  { id:"M5-155", mod:"M5", cat:"EMI/ESD", q:"防止靜電（ESD）常用個人裝備？", a:"手腕帶（wrist strap）" },
+  { id:"M5-156", mod:"M5", cat:"航電顯示", q:"FMS 四大基本功能？", a:"導航、自動飛行控制、性能管理、系統監控（1,2,3,4）" },
+  { id:"M5-158", mod:"M5", cat:"航電顯示", q:"FMS 運作錯誤如何偵測？", a:"連續基準上自動比較輸出" },
+  { id:"M5-159", mod:"M5", cat:"軟體安全", q:"安裝軟體到 LRU 時「不正確」的行為？", a:"安裝所有跟指令一起送來的軟體" },
+  { id:"M5-160", mod:"M5", cat:"光纖", q:"光在光纖中以下列何種方式傳遞？", a:"內部全反射（total internal reflection）", exam:true, code:"0020871" },
+  { id:"M5-161", mod:"M5", cat:"EMI/ESD", q:"處理 ESDS 元件須避免何種環境？", a:"乾燥環境（dry environment）", exam:true, code:"0021076" },
+  { id:"M5-162", mod:"M5", cat:"軟體安全", q:"核心軟體修改須得到誰的同意？", a:"航空公司工程部、飛機製造商、LRU 製造商（1,2,3）", note:"同題：M5 #246" },
+  { id:"M5-164", mod:"M5", cat:"EMI/ESD", q:"外部輻射或感應影響電路的干擾稱？", a:"EMI（電磁干擾）", exam:true, code:"0027303" },
+  { id:"M5-165", mod:"M5", cat:"電腦架構", q:"用助記符號（mnemonics）編寫的程式叫？", a:"組合語言程式（assembly language）" },
+  { id:"M5-166", mod:"M5", cat:"航電顯示", q:"CRT 顯示器內部最高電壓可達？", a:"40,000 V", exam:true, code:"0027597" },
+  { id:"M5-167", mod:"M5", cat:"ARINC", q:"MIL-STD-1773B 使用的資料傳輸媒介？", a:"光纖纜線（fiber optic）" },
+  { id:"M5-168", mod:"M5", cat:"電腦架構", q:"晶圓切割出的單一積體電路稱為？", a:"die（晶粒）" },
+  { id:"M5-169", mod:"M5", cat:"多工/解碼", q:"16 輸出線解多工器至少需幾條選擇線？", a:"4 條（2^4=16）" },
+  { id:"M5-170", mod:"M5", cat:"航電顯示", q:"ACARS 的主要功能？", a:"飛機與地面間的資料鏈通訊系統", note:"全名：Aircraft Communications Addressing and Reporting System" },
+  { id:"M5-172", mod:"M5", cat:"EMI/ESD", q:"ESD 會造成哪些微結構缺陷？（過熱/刮痕/變形）", a:"局部過熱與局部刮痕（1 和 2）" },
+  { id:"M5-173", mod:"M5", cat:"儀表", q:"ATE（自動測試設備）哪項描述「不正確」？", a:"說它是「飛行監視器」（實為地面測試儀器）", exam:true, code:"0021097" },
+  { id:"M5-175", mod:"M5", cat:"航電顯示", q:"EADI 上飛行指引指令（Flight Director）是什麼顏色？", a:"紫紅色（magenta）" },
+  { id:"M5-176", mod:"M5", cat:"ARINC", q:"ARINC 429 使用哪種數字系統？", a:"BCD（二進位編碼十進位數）" },
+  { id:"M5-178", mod:"M5", cat:"邏輯閘", q:"標準 TTL 邏輯閘的扇出（fan-out）數？", a:"10 個", exam:true, code:"0020801" },
+  { id:"M5-179", mod:"M5", cat:"進制", q:"傳輸一個十進制數字需幾個 bit？", a:"4 bits" },
+  { id:"M5-181", mod:"M5", cat:"航電顯示", q:"駕駛艙 EIS 顯示器可否互換？", a:"可以，因為完全相同" },
+  { id:"M5-182", mod:"M5", cat:"航電顯示", q:"各 IRS 加速度計間的安裝夾角？", a:"90 度" },
+  { id:"M5-184", mod:"M5", cat:"類比數位", q:"鋸齒原理（sawtooth）ADC 的缺點？", a:"較高的輸入電壓無法正確轉換" },
+  { id:"M5-185", mod:"M5", cat:"航電顯示", q:"機長與副駕駛的 Basic T 儀表配置有何差異？", a:"兩者完全相同" },
+  { id:"M5-187", mod:"M5", cat:"航電顯示", q:"對 GPS 衛星哪項正確？", a:"內有原子鐘（atomic clocks inside）" },
+  { id:"M5-188", mod:"M5", cat:"航電顯示", q:"七段顯示器亮 a, b, c, d, g 顯示哪個數字？", a:"3", exam:true, code:"0020800" },
+  { id:"M5-191", mod:"M5", cat:"航電顯示", q:"大型民航機 EFIS 通常包含？", a:"分離的主飛行顯示器（PFD）與導航顯示器（ND）", exam:true, code:"0020883" },
+  { id:"M5-192", mod:"M5", cat:"進制", q:"2^3 的十進位值？", a:"8" },
+  { id:"M5-194", mod:"M5", cat:"EMI/ESD", q:"運送 ESD 組件的最佳材料？", a:"導電材料（conductive material）" },
+  { id:"M5-195", mod:"M5", cat:"記憶體", q:"DRAM（動態 RAM）的儲存原理？", a:"以電容原理儲存資料" },
+  { id:"M5-196", mod:"M5", cat:"多工/解碼", q:"8 線多工器需要幾條位址線？", a:"3 條（2^3=8）" },
+  { id:"M5-200", mod:"M5", cat:"類比數位", q:"哪種設備裡面有 A/D 轉換器？", a:"數位歐姆表（digital ohmmeter）", exam:true, code:"0027377" },
+  { id:"M5-201", mod:"M5", cat:"法規文件", q:"處理航空電子硬體環境測試的 RTCA 文件？", a:"DO-160" },
+  { id:"M5-202", mod:"M5", cat:"航電顯示", q:"ACARS 的 Uplink？", a:"用 VHF/HF 從地面傳到飛機上" },
+  { id:"M5-203", mod:"M5", cat:"航電顯示", q:"使用 LCD 的優點？", a:"較低的重量" },
+  { id:"M5-204", mod:"M5", cat:"航電顯示", q:"線控飛操（FBW）系統的主要優點是減少？", a:"空重（empty weight）" },
+  { id:"M5-205", mod:"M5", cat:"光纖", q:"光纖資料匯流排的連結性質？", a:"單向資料匯流排" },
+  { id:"M5-207", mod:"M5", cat:"多工/解碼", q:"將 BCD 轉為七段顯示器獨立電源的設備？", a:"解碼器（Decoder）" },
+  { id:"M5-210", mod:"M5", cat:"類比數位", q:"ADC 採用逐次近似法是為了？", a:"提高速度（increase speed）" },
+  { id:"M5-211", mod:"M5", cat:"光纖", q:"光纖接頭插座紅色區域須被螺母覆蓋至少？", a:"75%" },
+  { id:"M5-213", mod:"M5", cat:"電腦架構", q:"電腦運作必須具備哪三種匯流排？", a:"資料、控制、位址匯流排" },
+  { id:"M5-215", mod:"M5", cat:"航電顯示", q:"GPS 的功能？", a:"衛星導航系統，提高飛機位置準確性" },
+  { id:"M5-216", mod:"M5", cat:"多工/解碼", q:"3 位元二進位計數器的計數週期？", a:"8 個 clock cycles" },
+  { id:"M5-217", mod:"M5", cat:"航電顯示", q:"何者不用來將 ACMS 資料經由 ACARS 回報？", a:"GPS", exam:true, code:"0021156" },
+  { id:"M5-218", mod:"M5", cat:"多工/解碼", q:"評定不同輸入等級的編碼器電路？", a:"優先編碼器（priority encoder）" },
+  { id:"M5-219", mod:"M5", cat:"多工/解碼", q:"多工器中如何將並聯轉成串聯？", a:"透過移位暫存器（shift register）" },
+  { id:"M5-221", mod:"M5", cat:"多工/解碼", q:"多工系統可用於哪種資料？", a:"類比資料與數位資料均可" },
+  { id:"M5-224", mod:"M5", cat:"法規文件", q:"起飛降落禁使用電子設備的規定由誰制定？", a:"台灣民航局（CAA）" },
+  { id:"M5-225", mod:"M5", cat:"航電顯示", q:"GPS 提供 NAV 模式至少需要幾顆衛星？", a:"3 顆" },
+  { id:"M5-227", mod:"M5", cat:"法規文件", q:"ED-14 是什麼文件？", a:"EUROCAE 航電硬體環境測試文件", note:"對應美規 DO-160" },
+  { id:"M5-229", mod:"M5", cat:"航電顯示", q:"Basic T 儀表配置左右位置？", a:"空速表左側、高度表右側", exam:true, code:"0020862" },
+  { id:"M5-231", mod:"M5", cat:"電腦架構", q:"PC 與飛機控制電腦的主要差別？", a:"飛機電腦專用於特定功能；PC 依軟體改變功能" },
+  { id:"M5-239", mod:"M5", cat:"邏輯閘", q:"D-type Flip-Flop 用作？", a:"閂（latch）" },
+  { id:"M5-241", mod:"M5", cat:"儀表", q:"測量極高阻抗數值的儀器？", a:"百萬歐姆計（megohmmeter）" },
+  { id:"M5-243", mod:"M5", cat:"電腦架構", q:"何種通訊連接不屬於 handshaking？", a:"ALU 對累加器" },
+  { id:"M5-244", mod:"M5", cat:"ARINC", q:"ARINC 429 同位位元（parity bit）的用途？", a:"檢查傳輸過程中字元是否損壞" },
+  { id:"M5-248", mod:"M5", cat:"記憶體", q:"關閉電源後資料不會喪失的記憶體？", a:"唯讀記憶體（ROM）" },
+  { id:"M5-250", mod:"M5", cat:"電腦架構", q:"用於作為資訊或資料來源的電腦？", a:"參考電腦（reference computer）" },
+  { id:"M5-251", mod:"M5", cat:"進制", q:"二進位 10110 的「2 的補數」？", a:"1010（01010）", note:"反相 01001 + 1 = 01010", exam:true, code:"0020838" },
+  { id:"M5-252", mod:"M5", cat:"ARINC", q:"什麼系統使用基數 8（八進位）？", a:"ARINC 429 的資料字元標籤（label）" },
+  { id:"M5-255", mod:"M5", cat:"進制", q:"3 位數二進制有多少可能變化？", a:"8 種（2^3）" },
+  { id:"M5-256", mod:"M5", cat:"航電顯示", q:"TFT-LCD 的故障點（faulty dots）包括？", a:"始終亮著、不亮、閃爍（1,2,3 皆是）" },
+  { id:"M5-257", mod:"M5", cat:"ARINC", q:"ARINC 429 的架構定義？", a:"2 線串列、一發多收的電氣與資料格式標準", exam:true, code:"0027570" },
+  { id:"M5-260", mod:"M5", cat:"航電顯示", q:"TCAS 的功能？", a:"減少飛機空中碰撞意外" },
+  { id:"M5-261", mod:"M5", cat:"航電顯示", q:"典型 EFIS 多功能顯示器（MFD）位於？", a:"儀表板中央" },
+  { id:"M5-262", mod:"M5", cat:"航電顯示", q:"LCD 全名？", a:"Liquid Crystal Display（液晶顯示器）" },
+
+  // ---- Module 11（已去除 #293-#357 共 65 題重複副本及內部重複）----
+  { id:"M11-1", mod:"M11", cat:"空調/氣動", q:"空調空氣的主要特徵？", a:"調節溫度與壓力" },
+  { id:"M11-2", mod:"M11", cat:"起落架/煞車", q:"自動調整式多盤煞車如何檢查磨耗？", a:"踩下煞車並檢查指示銷突出量" },
+  { id:"M11-3", mod:"M11", cat:"結構/管路", q:"軟鋁管（1100/3003/5052）可靠手折彎的最大管徑？", a:"1/4 in 以下", note:"同題：M11 #293", exam:true, code:"0022400" },
+  { id:"M11-4", mod:"M11", cat:"飛操", q:"線控飛操飛機中，什麼控制滾轉擾流板？", a:"飛行控制電腦（FCC）", note:"同題：M11 #254" },
+  { id:"M11-5", mod:"M11", cat:"結構/管路", q:"半硬殼機身受力彎曲時，哪個元件防壓縮/屈曲？", a:"縱樑（stringers）" },
+  { id:"M11-6", mod:"M11", cat:"加壓", q:"達最大差壓且客艙壓再升高時，差動膜盒會？", a:"讓加壓關閉直到漏氣使壓力下降", note:"同題：M11 #281, #307", exam:true, code:"0051479" },
+  { id:"M11-7", mod:"M11", cat:"飛操", q:"全線控飛機如何減小機翼根部彎曲力矩？", a:"副翼對稱的使用", note:"同題：M11 #350", exam:true, code:"0050633" },
+  { id:"M11-8", mod:"M11", cat:"飛操", q:"動力操作飛操面的移動範圍受什麼限制？", a:"控制系統中的機械止檔" },
+  { id:"M11-9", mod:"M11", cat:"氧氣", q:"氧氣指示由綠色轉為琥珀色代表？", a:"氧氣壓力偏低" },
+  { id:"M11-10", mod:"M11", cat:"結構/管路", q:"機身站位（fuselage station）單位？", a:"吋（inches）" },
+  { id:"M11-11", mod:"M11", cat:"電力", q:"恆頻交流發電機並聯時須維持輸出電壓相同的原因？", a:"防止發電機間產生大幅循環電流", note:"同題：M11 #346", exam:true, code:"0050827" },
+  { id:"M11-12", mod:"M11", cat:"燃油", q:"燃油液面增加時，電容式油量計電容將？", a:"增加" },
+  { id:"M11-13", mod:"M11", cat:"液壓", q:"儲壓器預充 1000 psi，系統加壓到 3000 psi 時氣室壓力？", a:"3000 psi" },
+  { id:"M11-14", mod:"M11", cat:"加壓", q:"防止客艙壓力超壓的元件？", a:"安全閥（safety valve）", note:"同題：M11 #333", exam:true, code:"0022480" },
+  { id:"M11-15", mod:"M11", cat:"電力", q:"鎳鎘電瓶（Ni-Cad）較佳的充電方式？", a:"恆電流（constant current）" },
+  { id:"M11-16", mod:"M11", cat:"防火", q:"火警線（firewire）的外殼電位？", a:"與接地相同電位" },
+  { id:"M11-17", mod:"M11", cat:"燃油", q:"最普遍的渦輪民航客機燃油？", a:"Jet A1" },
+  { id:"M11-18", mod:"M11", cat:"結構/管路", q:"使用 MS20426 鉚釘時，一般邊緣距離？", a:"2.5D（兩點五倍直徑）", note:"同題：M11 #296", exam:true, code:"0022212" },
+  { id:"M11-20", mod:"M11", cat:"緊急/客艙", q:"緊急時切割輕型結構、面板與窗口的裝備？", a:"斧頭（crash axe）" },
+  { id:"M11-21", mod:"M11", cat:"結構/管路", q:"翼裝式發動機與機翼油箱的好處？", a:"提供機翼彎曲舒緩（wing bending relief）" },
+  { id:"M11-22", mod:"M11", cat:"空調/氣動", q:"空氣循環式冷卻系統（ACM）工作流程順序？", a:"熱交換器 → 壓縮器 → 第二級熱交換器 → 渦輪降溫" },
+  { id:"M11-23", mod:"M11", cat:"氣動/空速", q:"馬赫數（Mach number）定義？", a:"真實空速（TAS）÷ 局部音速", note:"同題：M11 #166, #302", exam:true, code:"0028648" },
+  { id:"M11-24", mod:"M11", cat:"電力", q:"10W 與 20W 燈並聯接 30V，跨 10W 燈的電壓？", a:"等於跨 20W 燈的電壓（並聯同壓）", note:"同題：M11 #357", exam:true, code:"0052046" },
+  { id:"M11-25", mod:"M11", cat:"飛操", q:"質量平衡（mass balance）操縱面的方法？", a:"在鉸鏈線「前方」加配重" },
+  { id:"M11-26", mod:"M11", cat:"緊急/客艙", q:"客艙地板緊急逃生燈光間距？", a:"40 吋" },
+  { id:"M11-27", mod:"M11", cat:"防除冰", q:"機翼結冰的成因？", a:"過冷水滴接觸機翼瞬間改變狀態" },
+  { id:"M11-28", mod:"M11", cat:"電力", q:"現代飛機閃光燈（strobe）多採用？", a:"氣體脈衝放電式" },
+  { id:"M11-30", mod:"M11", cat:"結構/管路", q:"拉桿（tie rod）設計承受哪種負載？", a:"張力（tension）" },
+  { id:"M11-31", mod:"M11", cat:"氣動/空速", q:"低厚度/弦長比機翼的臨界馬赫數？", a:"高於高厚度/弦長比機翼" },
+  { id:"M11-32", mod:"M11", cat:"燃油", q:"進入油箱作業時應「避免」的步驟？", a:"在空調建築裡抽油或排氣", note:"同題：M11 #352", exam:true, code:"0022550" },
+  { id:"M11-33", mod:"M11", cat:"電力", q:"電晶體電壓調節器中由什麼控制輸出電壓？", a:"稽納二極體與電晶體", note:"同題：M11 #322", exam:true, code:"0050864" },
+  { id:"M11-34", mod:"M11", cat:"加壓", q:"客艙高度低於機場且在地面覆蓋 squat switch，外流閥？", a:"保持關閉", note:"同題：M11 #324", exam:true, code:"0051508" },
+  { id:"M11-35", mod:"M11", cat:"起落架/煞車", q:"測量油氣式減震支柱伸長量與壓力的目的？", a:"確定液壓油量與氮氣是否適當" },
+  { id:"M11-41", mod:"M11", cat:"結構/管路", q:"懸臂翼（cantilever wing）常見於？", a:"常用客機機翼" },
+  { id:"M11-42", mod:"M11", cat:"防火", q:"拉起滅火手柄時會發生什麼？", a:"紅燈亮、發電機/液壓/燃油切斷" },
+  { id:"M11-43", mod:"M11", cat:"航電/儀表", q:"隨時讀取 CMC 記憶故障資訊的裝置？", a:"MCDU" },
+  { id:"M11-44", mod:"M11", cat:"燃油", q:"油箱微生物滋生的徵兆？", a:"燃油變棕黑色黏液狀" },
+  { id:"M11-45", mod:"M11", cat:"防火", q:"發動機滅火瓶壓力開關由什麼電操作？", a:"直流電（DC）" },
+  { id:"M11-46", mod:"M11", cat:"電力", q:"現場檢查 Ni-Cad 電瓶狀態的方法？", a:"有負載時在駕駛艙用電壓表量" },
+  { id:"M11-47", mod:"M11", cat:"防除冰", q:"固定前緣除冰靴前須先做什麼？", a:"除掉所有的漆" },
+  { id:"M11-48", mod:"M11", cat:"空調/氣動", q:"駕駛艙內每人/每分鐘需多少新鮮空氣？", a:"每分鐘 10 立方呎" },
+  { id:"M11-50", mod:"M11", cat:"航電/儀表", q:"自由陀螺儀必須安裝在什麼上？", a:"環架（gimbal）", note:"同題：M11 #338", exam:true, code:"0022483" },
+  { id:"M11-51", mod:"M11", cat:"結構/管路", q:"機翼弦線如何量測？", a:"前緣至後緣" },
+  { id:"M11-52", mod:"M11", cat:"結構/管路", q:"風擋窗結構中乙烯基中間層（vinyl interlayer）目的？", a:"使能包含加熱層" },
+  { id:"M11-53", mod:"M11", cat:"防火", q:"哪種火災偵測器比較參考溫度與上升溫度？", a:"熱電偶（thermocouple）" },
+  { id:"M11-54", mod:"M11", cat:"結構/管路", q:"保護雷達天線罩防靜電積聚？", a:"導電條（diverter strips）" },
+  { id:"M11-57", mod:"M11", cat:"飛操", q:"克服穿音速區無效操縱面的裝置？", a:"可調式水平安定面（THS）" },
+  { id:"M11-58", mod:"M11", cat:"燃油", q:"雙發正常時左右燃油不均衡怎麼處理？", a:"先開交輸閥，再關油量較少油箱的增壓泵" },
+  { id:"M11-61", mod:"M11", cat:"氧氣", q:"把高壓氧氣瓶調成低系統壓力的元件？", a:"壓力減壓瓣" },
+  { id:"M11-62", mod:"M11", cat:"空調/氣動", q:"隔絕左右翼 pneumatic duct 的閥門？", a:"Cross-bleed valve（交互供氣閥）", note:"同題：M11 #306", exam:true, code:"0051503" },
+  { id:"M11-63", mod:"M11", cat:"氧氣", q:"手提式氧氣瓶外觀顏色？", a:"綠色" },
+  { id:"M11-64", mod:"M11", cat:"加壓", q:"執行艙壓洩漏測試時使用哪種模式加壓？", a:"手動模式（manual mode）", note:"同題：M11 #320", exam:true, code:"0051070" },
+  { id:"M11-65", mod:"M11", cat:"水/廢水", q:"更換飲用水系統洩壓閥前應先？", a:"將氣動系統洩壓" },
+  { id:"M11-66", mod:"M11", cat:"空調/氣動", q:"飛機上有幾個氣動控制器（pneumatic controller）？", a:"與發動機供氣系統數量一致" },
+  { id:"M11-67", mod:"M11", cat:"液壓", q:"液壓泵洩壓電磁閥（depressurising solenoid）動作？", a:"通電關閉（energised closed for fail-safe）" },
+  { id:"M11-68", mod:"M11", cat:"氧氣", q:"判斷氧氣瓶壓力讀數須考慮？", a:"氧氣溫度" },
+  { id:"M11-69", mod:"M11", cat:"防除冰", q:"渦輪發動機壓縮器結冰無法轉動，應用什麼融冰？", a:"熱氣（hot air）" },
+  { id:"M11-70", mod:"M11", cat:"結構/管路", q:"容許兩個不同路徑承載負荷的結構設計？", a:"失效-安全（fail-safe）" },
+  { id:"M11-71", mod:"M11", cat:"液壓", q:"磷酸酯（Skydrol）液壓油使用的密封材質？", a:"丁基合成橡膠（Butyl/EPR/Teflon）", note:"同題：M11 #185" },
+  { id:"M11-73", mod:"M11", cat:"結構/管路", q:"Fiber type 自鎖螺帽不可用在何種螺桿？", a:"需承受轉動處" },
+  { id:"M11-75", mod:"M11", cat:"結構/管路", q:"飛機噴漆理想溫濕度條件？", a:"15–25°C、濕度低於 75%" },
+  { id:"M11-76", mod:"M11", cat:"氣動/空速", q:"斜震波下游速度與上游相比？", a:"速度比上游低", note:"同題：M11 #294", exam:true, code:"0051794" },
+  { id:"M11-78", mod:"M11", cat:"水/廢水", q:"廁所漏水時隔離供水的閥門？", a:"手動關閉閥門" },
+  { id:"M11-80", mod:"M11", cat:"航電/儀表", q:"INS 加速度計的構造？", a:"試管中兩彈簧間懸吊的質塊", note:"同題：M11 #341", exam:true, code:"0051120" },
+  { id:"M11-82", mod:"M11", cat:"燃油", q:"Biopor 的用途？", a:"加入燃油防微生物滋生", note:"同題：M11 #351", exam:true, code:"0050581" },
+  { id:"M11-85", mod:"M11", cat:"防火", q:"發動機機翼滅火瓶在 15°C 充氮壓力？", a:"600 psi" },
+  { id:"M11-87", mod:"M11", cat:"氧氣", q:"哪種氣體接頭是「左旋螺牙」？", a:"氧氣（oxygen）" },
+  { id:"M11-88", mod:"M11", cat:"空調/氣動", q:"何者「不是」pneumatic controller 的功能？", a:"協助控制發動機", note:"同題：M11 #313", exam:true, code:"0051469" },
+  { id:"M11-89", mod:"M11", cat:"飛操", q:"升降舵控制飛機哪個軸向？", a:"俯仰（pitch）" },
+  { id:"M11-90", mod:"M11", cat:"航電/儀表", q:"CMC 在飛行結束何時停止記憶故障？", a:"發動機關機後" },
+  { id:"M11-91", mod:"M11", cat:"防火", q:"貨艙/行李艙煙霧偵測器原理？", a:"光電池（photoelectric cell）", note:"同題：M11 #223" },
+  { id:"M11-92", mod:"M11", cat:"航電/儀表", q:"DME 提供什麼資訊？", a:"到助航點的距離", note:"同題：M11 #345", exam:true, code:"0022505" },
+  { id:"M11-95", mod:"M11", cat:"氧氣", q:"14,000 呎客艙失壓時？", a:"氧氣面罩自動落下" },
+  { id:"M11-96", mod:"M11", cat:"航電/儀表", q:"磁通閥感測元件安裝後會？", a:"保持固定在飛機結構上", note:"同題：M11 #317", exam:true, code:"0051281" },
+  { id:"M11-97", mod:"M11", cat:"結構/管路", q:"機翼主要負載軸承構件？", a:"翼梁（spars）" },
+  { id:"M11-98", mod:"M11", cat:"液壓", q:"移除加壓液壓油箱蓋之前必做？", a:"洩除氣壓" },
+  { id:"M11-99", mod:"M11", cat:"起落架/煞車", q:"最小水漂地速公式？", a:"8.6 × √(胎壓 PSI)" },
+  { id:"M11-100", mod:"M11", cat:"結構/管路", q:"亞克力窗保護紙殘膠用什麼移除？", a:"甲基化酒精（methylated spirits）" },
+  { id:"M11-104", mod:"M11", cat:"加壓", q:"落地後 squat switch 壓縮，外流閥（dump/outflow）在？", a:"打開（open）", note:"同題：M11 #332", exam:true, code:"0022481" },
+  { id:"M11-105", mod:"M11", cat:"加壓", q:"加壓系統裝消音器是為了減少？", a:"鼓風機/壓縮機噪音", note:"同題：M11 #298", exam:true, code:"0051520" },
+  { id:"M11-106", mod:"M11", cat:"液壓", q:"液壓泵驅動軸剪切部分的作用？", a:"泵咬死時剪斷保護驅動端" },
+  { id:"M11-107", mod:"M11", cat:"空調/氣動", q:"客艙通風空氣最低濕度？", a:"30%（0.3）" },
+  { id:"M11-109", mod:"M11", cat:"航電/儀表", q:"RVDT 將什麼轉換成電信號？", a:"角度位移（angular displacement）", note:"同題：M11 #318", exam:true, code:"0022659" },
+  { id:"M11-111", mod:"M11", cat:"燃油", q:"適航要求燃油箱膨脹空間佔容量？", a:"2%（0.02）" },
+  { id:"M11-112", mod:"M11", cat:"氣動/空速", q:"靜壓系統過量洩漏如何尋找漏點？", a:"有系統地隔離並逐段測試", note:"同題：M11 #336", exam:true, code:"0028631" },
+  { id:"M11-114", mod:"M11", cat:"液壓", q:"液壓保險（hydraulic fuse）的目的？", a:"管路破裂時限制液壓油流失", note:"同題：M11 #354", exam:true, code:"0050512" },
+  { id:"M11-116", mod:"M11", cat:"飛操", q:"差動副翼（differential ailerons）動作特徵？", a:"向上副翼偏轉比向下大（抵抗逆偏航）", note:"同題：M11 #235" },
+  { id:"M11-117", mod:"M11", cat:"氣動/空速", q:"非加壓飛機靜壓系統允許的最大高度損失？", a:"每分鐘 100 呎", note:"同題：M11 #301", exam:true, code:"0051903" },
+  { id:"M11-118", mod:"M11", cat:"加壓", q:"什麼控制客艙壓力調節器運作？", a:"客艙高度（cabin altitude）", note:"同題：M11 #327", exam:true, code:"0051861" },
+  { id:"M11-119", mod:"M11", cat:"加壓", q:"向內洩壓閥（負壓洩壓閥）防止？", a:"過高負差壓", note:"同題：M11 #200, #300, #329", exam:true, code:"0051473" },
+  { id:"M11-120", mod:"M11", cat:"電力", q:"機身各部分如何保持同一電位？", a:"搭接（bonding）" },
+  { id:"M11-122", mod:"M11", cat:"加壓", q:"若客艙爬升率過大，應調整使外流閥？", a:"關快一點", note:"同題：M11 #328", exam:true, code:"0051876" },
+  { id:"M11-123", mod:"M11", cat:"加壓", q:"失去加壓源時，防突然失壓的機件？", a:"空氣輸送管單向閥（check valve）", note:"同題：M11 #311", exam:true, code:"0051880" },
+  { id:"M11-124", mod:"M11", cat:"緊急/客艙", q:"安全帶應用什麼清潔？", a:"低鹼肥皂的溫水", note:"同題：M11 #148" },
+  { id:"M11-125", mod:"M11", cat:"防火", q:"如何偵測內建滅火系統熱釋放？", a:"紅色塑膠片（指示片）破裂" },
+  { id:"M11-128", mod:"M11", cat:"防火", q:"如何確認滅火器已被使用？", a:"秤重（weighted）" },
+  { id:"M11-131", mod:"M11", cat:"法規/檢查", q:"飛機年檢已到期仍可飛一趟的條件？", a:"取得特別許可證（特種適航證）" },
+  { id:"M11-132", mod:"M11", cat:"空調/氣動", q:"質量流量控制器的目的？", a:"確保恆定質量的空氣傳送到客艙" },
+  { id:"M11-133", mod:"M11", cat:"氧氣", q:"氧氣系統測漏應使用？", a:"MIL-L-25567B 漏氣檢測法" },
+  { id:"M11-136", mod:"M11", cat:"電力", q:"維持交流發電機頻率恆定時，如何調輸出電壓？", a:"改變磁場電流（field current）" },
+  { id:"M11-137", mod:"M11", cat:"飛操", q:"角片平衡（horn balance）定義？", a:"飛操面外緣於鉸鏈線前方的突出端" },
+  { id:"M11-138", mod:"M11", cat:"防火", q:"廁所垃圾桶滅火器與指示？", a:"Freon 滅火器＋黑球（black ball）指示" },
+  { id:"M11-139", mod:"M11", cat:"結構/管路", q:"飛機螺桿通常製造為第幾精度配合？", a:"第三精度（Class 3）" },
+  { id:"M11-140", mod:"M11", cat:"緊急/客艙", q:"空服員安全帶通常是幾點式？", a:"4 點式" },
+  { id:"M11-141", mod:"M11", cat:"加壓", q:"飛機在 40,000 ft 飛行時，加壓系統確保客艙高度？", a:"低於 10,000 ft", note:"同題：M11 #308", exam:true, code:"0051522" },
+  { id:"M11-143", mod:"M11", cat:"航電/儀表", q:"哪兩個導航頻率是成對的？", a:"下滑道（GS）與左右定位台（LOC）", note:"同題：M11 #340", exam:true, code:"0051230" },
+  { id:"M11-146", mod:"M11", cat:"加壓", q:"客艙加壓度通常由什麼調節？", a:"外流閥（outflow valve）", note:"同題：M11 #323", exam:true, code:"0022476" },
+  { id:"M11-151", mod:"M11", cat:"飛操", q:"襟翼的目的？", a:"增加升力" },
+  { id:"M11-152", mod:"M11", cat:"航電/儀表", q:"飛行中出現多次但落地後不顯示報告的故障？", a:"間歇性故障（intermittent fault）" },
+  { id:"M11-153", mod:"M11", cat:"液壓", q:"液壓油箱加壓最主要目的？", a:"防止液壓泵穴蝕（cavitation）", note:"同題：M11 #355", exam:true, code:"0022568" },
+  { id:"M11-155", mod:"M11", cat:"防除冰", q:"加熱式防冰系統通常何時操作？", a:"遇到或預期結冰時", note:"同題：M11 #356", exam:true, code:"0022589" },
+  { id:"M11-156", mod:"M11", cat:"加壓", q:"向內洩壓閥彈簧受力時的預設位置？", a:"關閉（closed）", note:"同題：M11 #331", exam:true, code:"0051467" },
+  { id:"M11-157", mod:"M11", cat:"電力", q:"發電系統微差保護（differential protection）原理？", a:"檢測電源與負載之間的電流差異" },
+  { id:"M11-160", mod:"M11", cat:"結構/管路", q:"鎂金屬腐蝕移除可使用？", a:"硬的豬鬃刷" },
+  { id:"M11-163", mod:"M11", cat:"航電/儀表", q:"磁通檢測器（flux detector）元件以什麼指示方向？", a:"相對於磁北（magnetic north）", note:"同題：M11 #316", exam:true, code:"0051315" },
+  { id:"M11-164", mod:"M11", cat:"電力", q:"在機上對低初始電壓電瓶充電可能發生？", a:"可能以過高充電率充電", note:"同題：M11 #348", exam:true, code:"0050789" },
+  { id:"M11-165", mod:"M11", cat:"加壓", q:"安全閥（safety valve）何時洩壓？", a:"比排出閥（outflow valve）壓差高時" },
+  { id:"M11-167", mod:"M11", cat:"結構/管路", q:"清洗髒的亞克力面板溫水最高溫度？", a:"104°F（40°C）" },
+  { id:"M11-170", mod:"M11", cat:"空調/氣動", q:"空調機（ACM）中積水器（water trap）位置？", a:"渦輪入口處" },
+  { id:"M11-171", mod:"M11", cat:"航電/儀表", q:"國際 VHF 緊急通訊頻率？", a:"121.5 MHz", note:"同題：M11 #196, #303", exam:true, code:"0051500" },
+  { id:"M11-172", mod:"M11", cat:"氣動/空速", q:"臨界馬赫數（critical Mach）定義？", a:"機上某處氣流達 1 馬赫時的自由流馬赫數" },
+  { id:"M11-173", mod:"M11", cat:"氧氣", q:"航空用氧氣與醫用/工業氧氣重大差異？", a:"航空用氧氣非常乾燥" },
+  { id:"M11-174", mod:"M11", cat:"電力", q:"load shedding 的主要功能？", a:"關閉大負載設備，防止剩餘發電機過載", note:"同題：M11 #347", exam:true, code:"0028674" },
+  { id:"M11-179", mod:"M11", cat:"加壓", q:"允許正常最大壓差控制失效，是因裝有？", a:"安全洩壓閥（safety relief valve）", note:"三連重複：M11 #179, #312, #330", exam:true, code:"0051466" },
+  { id:"M11-181", mod:"M11", cat:"航電/儀表", q:"定向陀螺（DG）每 15 分鐘檢查？", a:"漂移（drift）", note:"同題：M11 #343", exam:true, code:"0051288" },
+  { id:"M11-186", mod:"M11", cat:"加壓", q:"加壓飛機的起落架艙是否加壓？", a:"不加壓（unpressurised）", note:"同題：M11 #297", exam:true, code:"0051652" },
+  { id:"M11-187", mod:"M11", cat:"燃油", q:"Fuel tank boost pump 的主要功能？", a:"使燃油正向流向發動機", note:"同題：M11 #304", exam:true, code:"0051882" },
+  { id:"M11-188", mod:"M11", cat:"空調/氣動", q:"正常情況氣動系統壓力由何者調到 45 PSI？", a:"PRSOV / PRV（調節關斷閥/調節瓣）" },
+  { id:"M11-189", mod:"M11", cat:"空調/氣動", q:"蒸氣循環冷卻如何從空氣移除熱？", a:"讓冷媒由液體變蒸氣（蒸發吸熱）" },
+  { id:"M11-190", mod:"M11", cat:"航電/儀表", q:"AFCS 從哪些地面基地台接收輸入？", a:"VOR, ILS", note:"同題：M11 #339", exam:true, code:"0051076" },
+  { id:"M11-192", mod:"M11", cat:"起落架/煞車", q:"輪胎規格 32 × 10.75 − 14 中的 10.75 指？", a:"斷面寬（section width）" },
+  { id:"M11-193", mod:"M11", cat:"起落架/煞車", q:"安裝輪胎到輪轂時，紅點應對準？", a:"閥門組件（valve stem）" },
+  { id:"M11-195", mod:"M11", cat:"航電/儀表", q:"只傳輸 4 位數字識別碼的 ATC 模式？", a:"Mode A", note:"同題：M11 #321", exam:true, code:"0028478" },
+  { id:"M11-199", mod:"M11", cat:"航電/儀表", q:"何時磁羅盤要執行 swing 校正？", a:"更換磁通閥後", note:"同題：M11 #337", exam:true, code:"0028627" },
+  { id:"M11-201", mod:"M11", cat:"空調/氣動", q:"氟利昂系統膨脹閥的功用？", a:"降低「液體」冷凍劑的壓力", note:"同題：M11 #314", exam:true, code:"0051877" },
+  { id:"M11-203", mod:"M11", cat:"起落架/煞車", q:"防滑系統（antiskid）「不包含」的功能？", a:"空中煞車（in-flight brake）" },
+  { id:"M11-204", mod:"M11", cat:"空調/氣動", q:"如何確認蒸氣循環冷卻系統已填充適量氟利昂？", a:"玻璃視窗內無氣泡", note:"三連重複：M11 #204, #219, #309", exam:true, code:"0051864" },
+  { id:"M11-205", mod:"M11", cat:"液壓", q:"液壓組件作動緩慢的常見原因？", a:"致動組件內漏" },
+  { id:"M11-206", mod:"M11", cat:"燃油", q:"電容式燃油量探針本質上是？", a:"以燃油與空氣當「電介質」的電容器" },
+  { id:"M11-208", mod:"M11", cat:"航電/儀表", q:"哪個頻率用於 VOR 導航？", a:"112.50 MHz", note:"同題：M11 #344", exam:true, code:"0028471" },
+  { id:"M11-209", mod:"M11", cat:"電力", q:"GCU 從哪裡得到電源？", a:"PMG（永久磁鐵發電機）", note:"同題：M11 #349", exam:true, code:"0022663" },
+  { id:"M11-215", mod:"M11", cat:"飛操", q:"平衡副片（balance tab）的功能？", a:"自動操作以協助飛行員移動操縱面" },
+  { id:"M11-217", mod:"M11", cat:"起落架/煞車", q:"防滑系統（antiskid）本質是？", a:"電控液壓系統" },
+  { id:"M11-218", mod:"M11", cat:"加壓", q:"防止客艙壓力小於大氣壓的元件？", a:"負壓釋放閥（negative pressure-relief valve）", note:"同題：M11 #305", exam:true, code:"0022478" },
+  { id:"M11-220", mod:"M11", cat:"空調/氣動", q:"地面啟動冷氣前須確認窗戶/艙門打開的原因？", a:"避免艙內囤積壓力" },
+  { id:"M11-221", mod:"M11", cat:"防火", q:"滅火系統故障釋放由缺少什麼指示？", a:"機身側邊的紅色小圓片" },
+  { id:"M11-222", mod:"M11", cat:"氧氣", q:"執行氧氣系統維護時最重要的禁忌？", a:"不可使用油膏及滑油" },
+  { id:"M11-227", mod:"M11", cat:"氣動/空速", q:"加壓客艙巡航時儀表靜壓管在艙內脫開，結果？", a:"高度表與空速表讀數都偏低", note:"同題：M11 #334", exam:true, code:"0051900" },
+  { id:"M11-230", mod:"M11", cat:"空調/氣動", q:"何者沒使用到氣動系統（pneumatic）？", a:"探頭加溫（probe heat）" },
+  { id:"M11-233", mod:"M11", cat:"防火", q:"滅火瓶上的 squib（爆炸包）功能？", a:"釋放滅火劑" },
+  { id:"M11-238", mod:"M11", cat:"氣動/空速", q:"商業飛機「不使用」哪種空速？", a:"當量空速（EAS）", note:"同題：M11 #315", exam:true, code:"0028646" },
+  { id:"M11-244", mod:"M11", cat:"飛操", q:"方向舵 Q 限制（行程限制器）作用？", a:"隨空速增加而限制方向舵行程" },
+  { id:"M11-245", mod:"M11", cat:"氣動/空速", q:"同日同時，哪個高度的音速最大？", a:"海平面（溫度最高）" },
+  { id:"M11-247", mod:"M11", cat:"航電/儀表", q:"FMS 導航資料庫多久更新一次？", a:"每 28 天" },
+  { id:"M11-249", mod:"M11", cat:"液壓", q:"如何從液壓系統除去空氣？", a:"循環操作各液壓元件數次", note:"同題：M11 #353", exam:true, code:"0022581" },
+  { id:"M11-251", mod:"M11", cat:"航電/儀表", q:"無線電高度表軌跡高度（Track altitude）始於？", a:"2,500 ft 無線電高度", note:"同題：M11 #335", exam:true, code:"0051258" },
+  { id:"M11-258", mod:"M11", cat:"燃油", q:"Fuel tank vent system 的功能？", a:"加油時平衡油箱空氣壓力" },
+  { id:"M11-261", mod:"M11", cat:"燃油", q:"交輸閥（crossfeed valve）通常裝有？", a:"兩個 28V DC 馬達" },
+  { id:"M11-263", mod:"M11", cat:"加壓", q:"飛行超過多少高度必須使用機艙加壓系統？", a:"8,000 呎以上" },
+  { id:"M11-264", mod:"M11", cat:"防除冰", q:"除冰靴完全粘合到機翼前緣的額外原因？", a:"防止靜電建立" },
+  { id:"M11-266", mod:"M11", cat:"航電/儀表", q:"幫 CMC 裝載軟體或下載故障資料的設備？", a:"data loader" },
+  { id:"M11-271", mod:"M11", cat:"防火", q:"定點式火警偵測器（spot detector）原理？", a:"高溫時接通的雙金屬溫度開關" },
+  { id:"M11-274", mod:"M11", cat:"飛操", q:"修正飛機移向不良姿態趨勢的裝置？", a:"配平副片（trim tabs）" },
+  { id:"M11-276", mod:"M11", cat:"液壓", q:"煞車系統的液壓保險（hydraulic fuse）裝在？", a:"brake servo valve 與 brake 之間" },
+  { id:"M11-279", mod:"M11", cat:"防除冰", q:"電加溫風擋維持正常溫度的感測元件？", a:"熱電阻（thermistors）" },
+  { id:"M11-284", mod:"M11", cat:"空調/氣動", q:"氣壓系統人工關斷功能受控於？", a:"防火手柄" },
+  { id:"M11-286", mod:"M11", cat:"航電/儀表", q:"磁通閥（flux valve）用來計算？", a:"磁航向（magnetic heading）", note:"同題：M11 #342", exam:true, code:"0028469" },
+  { id:"M11-289", mod:"M11", cat:"結構/管路", q:"展弦比 8 可能代表？", a:"翼展 64 ft、平均弦長 8 ft" },
+  { id:"M11-290", mod:"M11", cat:"加壓", q:"飛機最高飛行高度受什麼限制？", a:"客艙所能承受的最大壓差", note:"同題：M11 #299", exam:true, code:"0022477" },
+
+  // ---- 民航局官方公告例題（M5 PDF & M11A ODT 補全）----
+  { id:"M5-EX-6", mod:"M5", cat:"類比數位", q:"DAC 可產生 256 種不同輸出電壓，其解析度為？", a:"8 位元（2^8 = 256）", exam:true, code:"0020796" },
+  { id:"M5-EX-7", mod:"M5", cat:"類比數位", q:"10 位元 DAC 可產生多少種輸出電壓準位？", a:"1024 種（2^10 = 1024）", exam:true, code:"0020793" },
+  { id:"M5-EX-12", mod:"M5", cat:"進制", q:"使用 0–9 與 A–F 表示資料的數字系統？", a:"十六進位（hexadecimal）", exam:true, code:"0020846" },
+  { id:"M5-EX-13", mod:"M5", cat:"航電顯示", q:"數位顯示器相較類比指示器的優勢？", a:"資訊依重要程度過濾並以彩色顯示", exam:true, code:"0027094" },
+  { id:"M5-EX-15", mod:"M5", cat:"進制", q:"二進位 1110 等於十進位？", a:"14（8+4+2）", exam:true, code:"0020805" },
+  { id:"M5-EX-16", mod:"M5", cat:"EMI/ESD", q:"人體靜電最高可建立多少伏特？", a:"幾千伏特（several thousand volts）", exam:true, code:"0027139" },
+  { id:"M5-EX-19", mod:"M5", cat:"航電顯示", q:"具有三套符號產生器的 EFIS，第三套的用途？", a:"故障時備援（Standby in case of failure）", exam:true, code:"0020869" },
+  { id:"M5-EX-20", mod:"M5", cat:"邏輯閘", q:"OR 閘兩輸入皆反向且輸出也反向，等同？", a:"AND 閘（迪摩根定律）", exam:true, code:"0027189" },
+  { id:"M5-EX-22", mod:"M5", cat:"光纖", q:"光纖系統中個別光束的名稱？", a:"模態（mode）", exam:true, code:"0027272" },
+  { id:"M5-EX-23", mod:"M5", cat:"光纖", q:"將光信號轉成電信號的裝置？", a:"光接收器（optical receiver）", exam:true, code:"0027277" },
+  { id:"M5-EX-24", mod:"M5", cat:"光纖", q:"光纖中之光波屬於何種光譜範圍？", a:"紅外光波段（infrared）", exam:true, code:"0020872" },
+  { id:"M5-EX-26", mod:"M5", cat:"航電顯示", q:"次要航向資訊由何裝置獲得？", a:"陀螺儀（the gyro）", exam:true, code:"0020875" },
+  { id:"M5-EX-27", mod:"M5", cat:"類比數位", q:"R-2R 階梯型 DAC 的主要優點？", a:"避免使用大量不同數值的電阻", exam:true, code:"0020877" },
+  { id:"M5-EX-28", mod:"M5", cat:"光纖", q:"一般光纖訊號的典型衰減量？", a:"每公里少於 2 dB", exam:true, code:"0020879" },
+  { id:"M5-EX-30", mod:"M5", cat:"EMI/ESD", q:"ESD 靜電環（wrist strap）的完整電阻值？", a:"1 MΩ", exam:true, code:"0021075" },
+  { id:"M5-EX-32", mod:"M5", cat:"邏輯閘", q:"(A AND B) XOR C 由 111→000 的 8 個輸出？", a:"0 1 1 1 1 0 0 0", note:"C=1 時除非 AB=11 否則為 1；C=0 時只有 AB=11 為 1", exam:true, code:"0027413" },
+  { id:"M5-EX-33", mod:"M5", cat:"記憶體", q:"PROM 如何儲存二進制資訊？", a:"由短促電流脈衝燒斷/開啟通路", exam:true, code:"0027481" },
+  { id:"M5-EX-34", mod:"M5", cat:"光纖", q:"正常使用的光纖電纜類型？", a:"step index、graded index multimode、single mode（1,2,3 全對）", exam:true, code:"0027566" },
+  { id:"M5-EX-35", mod:"M5", cat:"光纖", q:"光纖的優點之一（公告例題版）？", a:"能量基準對維修人員無害", exam:true, code:"0027574" },
+  { id:"M5-EX-36", mod:"M5", cat:"航電顯示", q:"摩斯電碼用來確認 NDB 的什麼？", a:"名稱（Name）", exam:true, code:"0021183" },
+  { id:"M5-EX-39", mod:"M5", cat:"法規文件", q:"DO-178 是什麼文件？", a:"RTCA 機載系統軟體安全文件", exam:true, code:"0027677" },
+  { id:"M5-EX-40", mod:"M5", cat:"進制", q:"二進位 10110 的十進位？", a:"22（16+4+2）", exam:true, code:"0021184" },
+  { id:"M5-EX-41", mod:"M5", cat:"航電顯示", q:"大型商用機 EFIS 有幾個顯示器？", a:"取決於系統配置", exam:true, code:"0027088" },
+  { id:"M5-EX-42", mod:"M5", cat:"航電顯示", q:"駕駛艙內 EIS 顯示器的特點？", a:"可依執行任務切換顯示內容", exam:true, code:"0027095" },
+  { id:"M5-EX-43", mod:"M5", cat:"航電顯示", q:"Basic T 的含義？", a:"傳統駕駛艙將空速、ADI、HSI、高度表排成 T 型", exam:true, code:"0027138" },
+  { id:"M5-EX-45", mod:"M5", cat:"邏輯閘", q:"類比邏輯 1 是？", a:"接通電路，Q = 1", exam:true, code:"0048434" },
+  { id:"M5-EX-46", mod:"M5", cat:"航電顯示", q:"EICAS 哪一級警報需要立即注意？", a:"Level A", exam:true, code:"0048669" },
+  { id:"M5-EX-47", mod:"M5", cat:"進制", q:"任何數字系統的基數（base）總是以什麼表示？", a:"十進位數字（decimal numbers）", exam:true, code:"0066320" },
+  { id:"M5-EX-48", mod:"M5", cat:"電腦架構", q:"飛機通常有五類電腦，是依什麼分類？", a:"任務或應用（task or application）", exam:true, code:"0066357" },
+  { id:"M5-EX-49", mod:"M5", cat:"類比數位", q:"將數位電腦介面至類比世界的電路稱為？", a:"DAC 與 ADC", exam:true, code:"0066365" },
+  { id:"M5-EX-50", mod:"M5", cat:"ARINC", q:"B777 使用的較快半雙工資料匯流排格式？", a:"ARINC 629", exam:true, code:"0066418" },
+  { id:"M5-EX-51", mod:"M5", cat:"ARINC", q:"下列哪種匯流排採用單向傳輸？", a:"ARINC 429", exam:true, code:"0066422" },
+  { id:"M5-EX-52", mod:"M5", cat:"光纖", q:"光纖電纜的組成結構？", a:"二氧化矽玻璃芯 ＋ 折射率較低的外殼（cladding）", exam:true, code:"0066707" },
+  { id:"M5-EX-53", mod:"M5", cat:"光纖", q:"目前大多數應用採用哪種光纖？", a:"多模漸變折射率光纖（multimode graded-index）", exam:true, code:"0066712" },
+  { id:"M5-EX-54", mod:"M5", cat:"光纖", q:"光纖結構與材料取決於操作條件與？", a:"預期用途（intended application）", exam:true, code:"0066713" },
+  { id:"M5-EX-55", mod:"M5", cat:"航電顯示", q:"EFIS 相較傳統儀表的主要優勢？", a:"只顯示當下相關的數據", exam:true, code:"0027086" },
+  { id:"M5-EX-56", mod:"M5", cat:"電腦架構", q:"電腦系統中 DMA（直接記憶體存取）的特點？", a:"短時間傳輸大量資料而不用經過 CPU", exam:true, code:"0027512" },
+  { id:"M5-EX-57", mod:"M5", cat:"邏輯閘", q:"公告例題圖（E1/E2 + NOT 接 S/R）為哪種正反器？", a:"D 型正反器（D-Flip Flop）", exam:true, code:"0027440" },
+  { id:"M5-EX-59", mod:"M5", cat:"電腦架構", q:"高速 CPU 連接串列裝置時用來控制通訊的是？", a:"UART", exam:true, code:"0027510" },
+  { id:"M5-EX-60", mod:"M5", cat:"法規文件", q:"需要機載系統軟體安全級別詳細定義時應查哪份文件？", a:"DO-178（已由民航局公告例題證實！）", note:"修正舊 Excel #153 誤標 DO-254", exam:true, code:"0027679" },
+  { id:"M5-EX-61", mod:"M5", cat:"航電顯示", q:"LCD 液晶顯示器是靠什麼驅動？", a:"交流電壓（AC voltage）", exam:true, code:"0021147" },
+  { id:"M5-EX-63", mod:"M5", cat:"類比數位", q:"R-2R 階梯 DAC 使用的電阻特徵？", a:"兩個不同數值之電阻（R 與 2R）", exam:true, code:"0021004" },
+  { id:"M5-EX-64", mod:"M5", cat:"類比數位", q:"什麼是類比資料（analog data）？", a:"(1)D/A 轉出之可變信號 ＋ (3)連續出現連續變化信號", note:"修正舊 Excel #157 誤選 (1)&(4)", exam:true, code:"0027381" },
+  { id:"M5-EX-66", mod:"M5", cat:"電腦架構", q:"UART（通用異步收發器）的功用？", a:"非同步操作下做並聯與串聯資料轉換", exam:true, code:"0027247" },
+  { id:"M5-EX-67", mod:"M5", cat:"進制", q:"BCD 編碼的最小格式？", a:"4 位元（four bits）", exam:true, code:"0048399" },
+  { id:"M5-EX-68", mod:"M5", cat:"電腦架構", q:"何者「不是」微處理器的功能？", a:"對 CPU 其他部分進行指令編碼", exam:true, code:"0027501" },
+  { id:"M5-EX-69", mod:"M5", cat:"航電顯示", q:"CRT 中 iron mask（蔭罩）的用途？", a:"從陰極對齊電子束", exam:true, code:"0027602" },
+  { id:"M5-EX-71", mod:"M5", cat:"類比數位", q:"A/D 轉換器的通換率（throughput rate）？", a:"單位時間內完整編碼的數位字元數", exam:true, code:"0048443" },
+  { id:"M5-EX-72", mod:"M5", cat:"進制", q:"11011 / 771 / 139 何者無法以八進位表示？", a:"139（八進位不含 8 與 9）", exam:true, code:"0020840" },
+  { id:"M5-EX-73", mod:"M5", cat:"電腦架構", q:"DMA 允許某些子系統做什麼？", a:"獨立於微處理器直接存取系統記憶體", exam:true, code:"0027250" },
+  { id:"M5-EX-74", mod:"M5", cat:"邏輯閘", q:"公告例題 DTL 電路圖（三二極體＋電晶體）為何種閘？", a:"NOR gate in DTL", exam:true, code:"0027424" },
+  { id:"M5-EX-75", mod:"M5", cat:"空調/氣動", q:"原理圖 HPSOV 完全打開的條件？", a:"(1)PRI mode (2)bleed switch in (4)HP/IP ≤ setpoint", exam:true, code:"0027457" },
+  { id:"M5-EX-76", mod:"M5", cat:"航電顯示", q:"EFIS 系統提供哪些資訊？", a:"(1)導航資訊 ＋ (4)飛航資料", exam:true, code:"0027320" },
+  { id:"M5-EX-77", mod:"M5", cat:"光纖", q:"有關光纖光線的正確敘述？", a:"總是看不見，且可能損害眼睛", exam:true, code:"0027274" },
+  { id:"M5-EX-79", mod:"M5", cat:"多工/解碼", q:"3 條輸入線的解碼器最多有幾條獨立輸出線？", a:"8 條（2^3）", exam:true, code:"0027531" },
+  { id:"M5-EX-80", mod:"M5", cat:"光纖", q:"單模光纖的主要優點？", a:"更快的資料傳輸率", exam:true, code:"0020888" },
+  { id:"M5-EX-81", mod:"M5", cat:"儀表", q:"頻譜分析儀顯示哪兩個量的關係？", a:"振幅與頻率（amplitude vs frequency）", exam:true, code:"0020845" },
+  { id:"M5-EX-82", mod:"M5", cat:"邏輯閘", q:"三角形加輸出小圓圈的邏輯符號？", a:"NOT 閘（反閘）", exam:true, code:"0027187" },
+  { id:"M5-EX-83", mod:"M5", cat:"進制", q:"十六進位 F86 轉為二進位？", a:"1111 1000 0110", exam:true, code:"0048406" },
+  { id:"M5-EX-84", mod:"M5", cat:"多工/解碼", q:"n 條輸入線解碼器的最多獨立輸出線數？", a:"2 的 n 次方（2^n）", exam:true, code:"0027530" },
+  { id:"M5-EX-85", mod:"M5", cat:"EMI/ESD", q:"儲存 ESD 組件的預防措施？", a:"遠離高能量電磁波來源", exam:true, code:"0027650" },
+  { id:"M5-EX-87", mod:"M5", cat:"電腦架構", q:"能保留並監測來自其他系統資訊的電腦類型？", a:"儲存/監控電腦（storage/monitor computer）", exam:true, code:"0027236" },
+  { id:"M11-19", mod:"M11", cat:"結構/管路", q:"應力表皮金屬翼下表面桁條的修補或修接通常？", a:"容許，但比上表面對張力強度更敏感", exam:true, code:"0051969" },
+  { id:"M11-135", mod:"M11", cat:"空調/氣動", q:"當一個區域供氣管過熱時會怎樣？", a:"首先關閉微調空氣壓力調節閥（trim air PRV）", note:"民航局公告例題以此為準；舊Excel #280另有矛盾版本", exam:true, code:"0052153" },
+  { id:"M11-277", mod:"M11", cat:"航電/儀表", q:"VOR 或 LOC 模式期間，飛機偏差角（crab angle）顯示為？", a:"航路方向（course arrow）與飛機航向的差異", exam:true, code:"0051193" },
+  { id:"M11-102", mod:"M11", cat:"加壓", q:"客艙壓力控制器選 8000 ft（未超最大壓差），則？", a:"巡航時維持 8000 ft 客艙壓力", exam:true, code:"0051513" },
+  { id:"M11-292", mod:"M11", cat:"加壓", q:"通風與加壓空氣釋放到大氣是由什麼組合控制？", a:"壓力控制器與排放閥（discharge valve）組合", exam:true, code:"0051496" },
+
+  // ---- CAA20200907v3.xlsx 補齊的唯一 M5 & M11A 題（已去重）----
+  { id:"M5-V3-27548", mod:"M5", cat:"多工/解碼", q:"選擇數個類比或數位輸入中一個信號，並轉發至單一輸出的裝置？", a:"多工器（Multiplexer）", code:"0027548" },
+  { id:"M5-V3-27184", mod:"M5", cat:"ARINC", q:"ARINC 429 數據格式中 SSM（Sign Status Matrix）提供什麼資訊？", a:"傳送的狀態與訊息標誌（transmitter state & sign）", code:"0027184" },
+  { id:"M5-V3-27165", mod:"M5", cat:"類比數位", q:"是什麼決定了 D/A Converter（DAC）的解析率？", a:"數位資訊的位元數（number of bits）", code:"0027165" },
+  { id:"M11-79", mod:"M11", cat:"電力/燈光", q:"標明飛機輪廓、位置和運動方向的是哪些燈？（a防撞 b航行 c滑行 d標誌）", a:"a, b（防撞燈與航行燈）", note:"CAA20200907v3 已修正舊 Excel 誤選 b,c", code:"0022263" },
+  { id:"M11-59", mod:"M11", cat:"電力/燈光", q:"現代飛機貨艙照明燈電源由哪個匯流排提供？", a:"交流操作匯電板（AC handling bus）", code:"0050393" },
+  { id:"M11-38", mod:"M11", cat:"電力", q:"恆定頻率交流電系統中，實際負載分擔經由調整什麼達成？", a:"發電機的轉速（註：表內選1）", code:"0050935" },
+  { id:"M11-183", mod:"M11", cat:"氣動/空速", q:"氣流升力隨翼型形狀產生偏轉的角度稱為？", a:"仰角（攻角）", code:"0022303" },
+  { id:"M11-103", mod:"M11", cat:"起落架/煞車", q:"自動煞車是靠下列何者啟動？", a:"反推力手柄位置（註：表內選2）", code:"0022245" },
+  { id:"M11-154", mod:"M11", cat:"氧氣", q:"組員氧氣系統中「稀釋需求調節器」的功能？", a:"調節氧氣的濃度", note:"CAA20200907v3 已修正舊 Excel 誤標調節壓力", code:"0022267" },
+  { id:"M11-115", mod:"M11", cat:"燃油", q:"燃油濾網（strainer）與油濾（filter）的主要差異？", a:"裝設在燃油系統的位置（CAA20200907v3）", note:"舊 Excel 寫雜質大小，建議留意出題版本", code:"0022542" },
+  { id:"M11-228", mod:"M11", cat:"緊急/客艙", q:"移除乘客座椅的正確順序？(1)拆SEU接頭 (2)移座椅 (3)拆軌道附件 (4)拆軌道蓋板", a:"(4) → (1) → (3) → (2)", code:"0028439" },
+  { id:"M11-256", mod:"M11", cat:"起落架/煞車", q:"主起落架安裝在機翼的哪裡？", a:"後主翼梁上", code:"0051624" },
+  { id:"M11-168", mod:"M11", cat:"結構/管路", q:"壓克力窗口必須能夠伸縮，因為它的熱膨脹係數比周圍結構？", a:"較大", note:"CAA20200907v3 已修正舊 Excel 寫「小」的物理相反錯誤", code:"0051633" },
+  { id:"M11-262", mod:"M11", cat:"電力/燈光", q:"指示燈選到「暗（DIM）」時，限流電阻的連接狀態？", a:"與燈串聯，且電晶體導通", code:"0050408" },
+  { id:"M11-268", mod:"M11", cat:"防除冰", q:"振動桿結冰探測器除冰完成後，駕駛艙警告燈會？", a:"馬上熄滅（CAA20200907v3）", note:"舊 Excel 寫「一段設定時間後熄滅」", code:"0050495" },
+  { id:"M11-191", mod:"M11", cat:"水/廢水", q:"廢水系統引導飛機廢水從何處排出？", a:"排水管與排水孔（drain masts & drains）", code:"0028548" },
+  { id:"M11-273", mod:"M11", cat:"空調/氣動", q:"分氣閥（bleed valve）完整正確的功能項目？", a:"關斷、壓力調節、單向閥、超壓保護", code:"0052136" },
+  { id:"M11-285", mod:"M11", cat:"結構/管路", q:"用來分隔飛機發動機與其他結構的是？", a:"防火牆（firewall）", code:"0022286" },
+  { id:"M11-101", mod:"M11", cat:"空調/氣動", q:"發動機引氣如何被風扇空氣冷卻？", a:"冷空氣流過熱交換器把熱帶走", code:"0052138" },
+  { id:"M11-197", mod:"M11", cat:"結構/管路", q:"加強肋（intercostals）是什麼？", a:"連接相鄰機體隔框的機身縱向結構件", code:"0051711" },
+  { id:"M11-29", mod:"M11", cat:"防火", q:"連續火線迴路絕緣檢查要量測什麼？", a:"火線外部到接地（outside to earth）", code:"0037067" },
+  { id:"M11-270", mod:"M11", cat:"緊急/客艙", q:"乘客座椅向前/向後安裝的依據？", a:"設計和性能說明書（Declaration of Design）", code:"0050766" },
+  { id:"M11-159", mod:"M11", cat:"電力/燈光", q:"駕駛艙暴風雨燈通常採用螢光燈的目的？", a:"減少閃光對駕駛員視線的影響", code:"0050409" },
+  { id:"M11-231", mod:"M11", cat:"電力/燈光", q:"日光燈管內含有什麼？", a:"螢光塗層、惰性氣體及水銀蒸氣", code:"0050385" },
+  { id:"M11-252", mod:"M11", cat:"飛操", q:"飛行操縱系統中滑輪（pulleys）的材質？", a:"吐佛諾（Tufnol）或鋁合金", code:"0050714" },
+  { id:"M11-180", mod:"M11", cat:"飛操", q:"裝有可調式水平安定面時，如何操作調整？", a:"將調整輪向前或向後", code:"0039656" },
+  { id:"M11-144", mod:"M11", cat:"結構/管路", q:"半硬殼式（semi-monocoque）結構（CAA20200907v3）？", a:"表內標示：只用於機身（註：實務上機翼亦常用）", code:"0051742" },
+  { id:"M11-259", mod:"M11", cat:"電力", q:"有關飛機電池「不正確」的敘述？", a:"所有飛機上的電池都是鎳鎘（Ni-Cad）類型", code:"0028658" },
+  { id:"M11-74", mod:"M11", cat:"加壓", q:"加壓系統送到客艙的空氣壓縮量特徵？", a:"可變的，取決於客艙變化率選擇器", code:"0051580" },
+  { id:"M11-177", mod:"M11", cat:"水/廢水", q:"飲用水系統止逆閥（check valve）防止？", a:"水反向流入水箱", code:"0028527" },
+  { id:"M11-60", mod:"M11", cat:"空調/氣動", q:"降低空調包出口溫度要求時，ACM 出口空氣溫度？", a:"保持一樣（remain the same）", code:"0051828" },
+  { id:"M11-250", mod:"M11", cat:"結構/管路", q:"建造飛機時需考慮的四種應力？", a:"壓縮、扭轉、拉伸、剪力", code:"0051778" },
+  { id:"M11-83", mod:"M11", cat:"結構/管路", q:"雨刷系統扭力轉換器（torque converter）的作用？", a:"降低轉速，將迴轉運動變為左右運動", code:"0022235" },
+  { id:"M11-113", mod:"M11", cat:"結構/管路", q:"機翼之彎曲力和剪力由何處承受？", a:"主翼樑（main spars）", code:"0051618" },
+  { id:"M11-248", mod:"M11", cat:"氣動/空速", q:"超音速區域的定義？", a:"在此區域內部分飛機的速度比音速高", code:"0052100" },
+  { id:"M11-265", mod:"M11", cat:"加壓", q:"客艙加壓檢查達最大差壓時發動機關車，客艙會？", a:"保持加壓直到洩放閥打開", code:"0051488" },
+  { id:"M11-184", mod:"M11", cat:"空調/氣動", q:"用於增壓與空調的空氣來源？", a:"從引擎壓縮機洩放出最熱的空氣", code:"0051575" },
+  { id:"M11-255", mod:"M11", cat:"水/廢水", q:"現代飛機供水系統由何組件自動停止？", a:"水量控制單元", code:"0028539" },
+  { id:"M11-194", mod:"M11", cat:"水/廢水", q:"加水過程中開啟快拆蓋板，哪個組件防壓縮機作動？", a:"門鎖開關", code:"0028530" },
+  { id:"M11-253", mod:"M11", cat:"水/廢水", q:"由水箱排除飲用水時如何操作排水閥？", a:"使用手動排水閥手柄", code:"0028546" }
+];
+
+// === L3 隔離防雷區（疑似錯答 / 矛盾 / 殘缺）===
+const QUARANTINE = [
+  { src:"M5 #26", q:"數位 LRU 控制器由什麼組成？(1)hardware (2)data loader (3)software", raw:"只有 (1) 和 (2)", fix:"實務上應為硬體＋軟體 (1)+(3)，data loader 是地面/機載裝載工具。" },
+  { src:"M5 #46", q:"光纖的「缺點」是什麼？", raw:"光信號不會受到電磁干擾", fix:"抗 EMI 是優點！選項 C「需要光電轉換器」才是缺點。" },
+  { src:"M5 #62", q:"ALU（算術邏輯單元）執行的任務？", raw:"輸入輸出操作、算數、邏輯功能", fix:"ALU 不負責 I/O 操作，應只包含算術、邏輯與移位。" },
+  { src:"M5 #64 vs #222", q:"ARINC 429 奇偶同位檢查哪個 bit？", raw:"#64 寫 bit 01；常規為 bit 32（最後一 bit）", fix:"ARINC 429 規範為第 32 bit（MSB）做 Odd Parity 檢查。" },
+  { src:"M5 #105", q:"檢查搭地/搭接完整性與有效性須？", raw:"用目視檢查", fix:"通常應使用核可之搭接測試表（bonding tester）。" },
+  { src:"M5 #153（已證實修正）", q:"機載系統「軟體」安全級別文件？", raw:"舊Excel誤標 DO-254", fix:"✅ 民航局公告例題 0027679 已確認正解為 DO-178！" },
+  { src:"M5 #157（已證實修正）", q:"什麼是類比資料（analog data）？", raw:"舊Excel誤選 1、4", fix:"✅ 民航局公告例題 0027381 已確認正解為 (1) 和 (3)！" },
+  { src:"M5 #206", q:"哪種光纖有最小的光衰減？", raw:"突變光纖（step-index）", fix:"物理上應為單模光纖（single mode）衰減最小。" },
+  { src:"M5 #236", q:"光纖衰減常數隨何者變化最大？", raw:"折射角", fix:"主要與波長、玻璃純度與微彎有關。" },
+  { src:"M11 #108", q:"鹼性電池（Ni-Cad）電池盒排水管材質？", raw:"鋁合金管", fix:"鹼液會腐蝕鋁，實務上用塑膠或不鏽鋼。" },
+  { src:"M11 #135 vs #280", q:"區域供氣管過熱時先關閉哪個閥？", raw:"#135/#310：微調空氣壓力調節閥；#280：只有過熱管路的微調空氣閥", fix:"同一題庫內兩處答案互相衝突，考前需確認出題版本。" },
+  { src:"M11 #161", q:"Outflow valve 調至較 opened，cabin altitude 會？", raw:"減少", fix:"物理相反！外流閥開大 → 洩氣多 → 氣壓低 → 客艙高度「增加」。" },
+  { src:"M11 #168/169（已證實修正）", q:"壓克力窗必須伸縮，因膨脹係數比周圍結構？", raw:"舊Excel誤標 小", fix:"✅ CAA20200907v3 (0051633) 已確認正解為「較大」！" },
+  { src:"M11 #210", q:"冷卻劑進入冷凝器的形式？", raw:"高壓液體", fix:"進入冷凝器前是高壓高溫「蒸氣/氣體」，冷卻後才變高壓液體。" },
+  { src:"M11 #278", q:"垂直安定面的功能？", raw:"提供縱向穩定", fix:"錯誤！垂直安定面提供「方向（偏航）穩定」；水平安定面才提供縱向穩定。" },
+  { src:"M5（共 43 題）", q:"缺圖題（寫「在圖中 / 參考附圖 / 真值表」）", raw:"Excel 內無圖片", fix:"若無原 PDF 圖檔，請改用 L1 邏輯閘與正反器規則卡準備，勿死背字母 1/2/3。" }
+];
+
+// === 狀態與持久化 ===
+const STORAGE_KEY = "m5_m11_flashcard_progress_v1";
+const THEME_KEY = "m5_m11_flashcard_theme_v1";
+let state = {
+  progress: {}, // { [id]: "good" | "bad" }
+  mod: "ALL",
+  status: "TODO",
+  shuffled: false,
+  deck: [],
+  idx: 0,
+  revealed: false
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state.progress = JSON.parse(raw) || {};
+  } catch (e) { state.progress = {}; }
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+    updateThemeBtn();
+  } catch (e) {}
+}
+
+function saveProgress() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress)); } catch (e) {}
+}
+
+function updateThemeBtn() {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  document.getElementById("btnTheme").textContent = isLight ? "深色模式" : "淺色模式";
+}
+
+function getByMod() {
+  if (state.mod === "ALL") return CARDS.slice();
+  if (state.mod === "EXAM") return CARDS.filter(c => c.exam);
+  return CARDS.filter(c => c.mod === state.mod);
+}
+
+function rebuildDeck(keepShuffle = true) {
+  const scoped = getByMod();
+  let list = scoped.filter(c => {
+    const p = state.progress[c.id];
+    if (state.status === "TODO") return p !== "good";
+    if (state.status === "RED") return p === "bad";
+    return true;
+  });
+  if (keepShuffle && state.shuffled) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  state.deck = list;
+  if (state.idx >= list.length) state.idx = 0;
+  state.revealed = false;
+  renderPractice();
+}
+
+function renderStats() {
+  const scoped = getByMod();
+  let good = 0, bad = 0;
+  scoped.forEach(c => {
+    const p = state.progress[c.id];
+    if (p === "good") good++;
+    else if (p === "bad") bad++;
+  });
+  const total = scoped.length;
+  const untouched = total - good - bad;
+  document.getElementById("statTotal").textContent = total;
+  document.getElementById("statGood").textContent = good;
+  document.getElementById("statBad").textContent = bad;
+  document.getElementById("statNew").textContent = untouched;
+  const pg = total ? (good / total) * 100 : 0;
+  const pb = total ? (bad / total) * 100 : 0;
+  document.getElementById("progGood").style.width = pg + "%";
+  document.getElementById("progBad").style.width = pb + "%";
+}
+
+function renderPractice() {
+  renderStats();
+  const stageWrap = document.getElementById("stageWrap");
+  const empty = document.getElementById("emptyState");
+  if (state.deck.length === 0) {
+    stageWrap.classList.add("hidden");
+    empty.classList.remove("hidden");
+    const scoped = getByMod();
+    const badCount = scoped.filter(c => state.progress[c.id] === "bad").length;
+    document.getElementById("emptyTitle").textContent =
+      state.status === "RED" ? "目前紅盒已清空 🎉" : "這個篩選已全部完成 🎉";
+    document.getElementById("emptyDesc").textContent =
+      badCount > 0 ? `還有 ${badCount} 題在紅盒等待重測。` : "已無待複習題目，可以切換「全部重刷」再強化一次。";
+    document.getElementById("btnEmptyRed").classList.toggle("hidden", badCount === 0);
+    return;
+  }
+  stageWrap.classList.remove("hidden");
+  empty.classList.add("hidden");
+
+  const card = state.deck[state.idx];
+  const p = state.progress[card.id];
+  const badges = [];
+  badges.push(`<span class="badge ${card.mod === "M5" ? "m5" : "m11"}">${card.mod}</span>`);
+  badges.push(`<span class="badge">${card.id}</span>`);
+  badges.push(`<span class="badge">${card.cat}</span>`);
+  if (card.exam) badges.push(`<span class="badge exam">🔥 公告例題${card.code ? " " + card.code : ""}</span>`);
+  if (p === "bad") badges.push(`<span class="badge bad">紅盒待重測</span>`);
+  else if (p === "good") badges.push(`<span class="badge good">已掌握</span>`);
+  document.getElementById("cardBadges").innerHTML = badges.join("");
+  document.getElementById("cardCounter").textContent = `${state.idx + 1} / ${state.deck.length}`;
+  document.getElementById("cardQ").textContent = card.q;
+  document.getElementById("cardA").textContent = card.a;
+
+  const noteEl = document.getElementById("cardNote");
+  if (card.note) {
+    noteEl.textContent = "備註：" + card.note;
+    noteEl.classList.remove("hidden");
+  } else {
+    noteEl.classList.add("hidden");
+  }
+
+  document.getElementById("answerHidden").classList.toggle("hidden", state.revealed);
+  document.getElementById("answerShown").classList.toggle("hidden", !state.revealed);
+  document.getElementById("btnReveal").classList.toggle("hidden", state.revealed);
+  document.getElementById("btnBad").classList.toggle("hidden", !state.revealed);
+  document.getElementById("btnGood").classList.toggle("hidden", !state.revealed);
+}
+
+function reveal() {
+  if (!state.deck.length || state.revealed) return;
+  state.revealed = true;
+  renderPractice();
+}
+
+function grade(status) {
+  if (!state.deck.length) return;
+  const card = state.deck[state.idx];
+  state.progress[card.id] = status;
+  saveProgress();
+
+  // 從目前清單移除已變更狀態的題目（保持節奏流暢）
+  if (state.status === "TODO" && status === "good") {
+    state.deck.splice(state.idx, 1);
+    if (state.idx >= state.deck.length) state.idx = 0;
+  } else if (state.status === "RED" && status === "good") {
+    state.deck.splice(state.idx, 1);
+    if (state.idx >= state.deck.length) state.idx = 0;
+  } else {
+    // 紅盒重測時若答錯，移到隊尾稍後再問
+    if (status === "bad" && state.deck.length > 1) {
+      const [moved] = state.deck.splice(state.idx, 1);
+      state.deck.push(moved);
+      if (state.idx >= state.deck.length) state.idx = 0;
+    } else {
+      state.idx = (state.idx + 1) % state.deck.length;
+    }
+  }
+  state.revealed = false;
+  renderPractice();
+  renderBrowse();
+}
+
+function step(delta) {
+  if (!state.deck.length) return;
+  state.idx = (state.idx + delta + state.deck.length) % state.deck.length;
+  state.revealed = false;
+  renderPractice();
+}
+
+function renderRules() {
+  document.getElementById("rulesContainer").innerHTML = RULES.map(r => `
+    <div class="rule-card">
+      <h3><span>${r.title}</span><span class="badge ${r.mod === "M5" ? "m5" : "m11"}">${r.mod}</span></h3>
+      ${r.html}
+    </div>
+  `).join("");
+}
+
+function renderQuarantine() {
+  document.querySelector("#quarantineTable tbody").innerHTML = QUARANTINE.map(item => `
+    <tr>
+      <td><span class="badge warn">${item.src}</span></td>
+      <td>${item.q}</td>
+      <td style="color:var(--bad);font-weight:700;">${item.raw}</td>
+      <td>${item.fix}</td>
+    </tr>
+  `).join("");
+}
+
+function renderBrowse() {
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  const rows = CARDS.filter(c => {
+    if (!kw) return true;
+    return (c.id + " " + c.cat + " " + c.q + " " + c.a + " " + (c.note || "")).toLowerCase().includes(kw);
+  });
+  document.querySelector("#browseTable tbody").innerHTML = rows.map(c => {
+    const p = state.progress[c.id];
+    const st = p === "good" ? `<span class="badge good">已掌握</span>`
+             : p === "bad"  ? `<span class="badge bad">紅盒</span>`
+             : `<span class="badge">未答</span>`;
+    return `<tr>
+      <td><span class="badge ${c.mod === "M5" ? "m5" : "m11"}">${c.id}</span>${c.exam ? `<div style="margin-top:4px;"><span class="badge exam" style="font-size:11px;">🔥 例題${c.code ? " " + c.code : ""}</span></div>` : ""}</td>
+      <td>${c.cat}</td>
+      <td>${c.q}</td>
+      <td style="font-weight:700;color:var(--accent);">${c.a}${c.note ? `<div style="font-size:12px;color:var(--muted);font-weight:400;">${c.note}</div>` : ""}</td>
+      <td>${st}</td>
+    </tr>`;
+  }).join("");
+}
+
+// === 事件綁定 ===
+document.querySelectorAll(".nav-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const target = btn.dataset.tab;
+    ["practice", "rules", "quarantine", "browse"].forEach(id => {
+      document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+    });
+  });
+});
+
+document.querySelectorAll("#modFilters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modFilters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.mod = btn.dataset.mod;
+    state.idx = 0;
+    rebuildDeck();
+  });
+});
+
+document.querySelectorAll("#statusFilters button[data-status]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#statusFilters button[data-status]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.status = btn.dataset.status;
+    state.idx = 0;
+    rebuildDeck();
+  });
+});
+
+document.getElementById("btnShuffle").addEventListener("click", (e) => {
+  state.shuffled = !state.shuffled;
+  e.target.classList.toggle("active", state.shuffled);
+  rebuildDeck();
+});
+
+document.getElementById("cardStage").addEventListener("click", reveal);
+document.getElementById("btnReveal").addEventListener("click", reveal);
+document.getElementById("btnBad").addEventListener("click", () => grade("bad"));
+document.getElementById("btnGood").addEventListener("click", () => grade("good"));
+document.getElementById("btnPrev").addEventListener("click", () => step(-1));
+document.getElementById("btnNext").addEventListener("click", () => step(1));
+
+document.getElementById("btnEmptyRed").addEventListener("click", () => {
+  document.querySelector('#statusFilters button[data-status="RED"]').click();
+});
+document.getElementById("btnEmptyAll").addEventListener("click", () => {
+  document.querySelector('#statusFilters button[data-status="ALL"]').click();
+});
+
+document.getElementById("btnTheme").addEventListener("click", () => {
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  if (isLight) {
+    document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem(THEME_KEY, "dark"); } catch (e) {}
+  } else {
+    document.documentElement.setAttribute("data-theme", "light");
+    try { localStorage.setItem(THEME_KEY, "light"); } catch (e) {}
+  }
+  updateThemeBtn();
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  if (!confirm("確定要清空所有 M5 / M11 學習進度並重新開始？")) return;
+  state.progress = {};
+  saveProgress();
+  state.idx = 0;
+  rebuildDeck();
+  renderBrowse();
+});
+
+// === 匯出／匯入學習進度 ===
+const syncModal = document.getElementById("syncModal");
+const syncText = document.getElementById("syncText");
+const syncMsg = document.getElementById("syncMsg");
+
+function setSyncMsg(text, isErr = false) {
+  syncMsg.textContent = text;
+  syncMsg.classList.toggle("err", isErr);
+}
+
+function openSyncModal() {
+  const count = Object.keys(state.progress).length;
+  syncText.value = JSON.stringify({ v: 1, p: state.progress });
+  setSyncMsg(count ? `目前共有 ${count} 筆作答紀錄，可直接複製。` : "目前尚無作答紀錄；可直接貼上其他裝置的進度碼匯入。");
+  syncModal.classList.remove("hidden");
+}
+
+function closeSyncModal() {
+  syncModal.classList.add("hidden");
+}
+
+function parseSyncInput(raw) {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) throw new Error("請先貼上進度碼。");
+  const parsed = JSON.parse(trimmed);
+  const src = (parsed && typeof parsed === "object" && parsed.p && typeof parsed.p === "object") ? parsed.p : parsed;
+  if (!src || typeof src !== "object" || Array.isArray(src)) {
+    throw new Error("進度碼格式不正確。");
+  }
+  const clean = {};
+  let validCount = 0;
+  for (const [k, v] of Object.entries(src)) {
+    if (v === "good" || v === "bad") {
+      clean[k] = v;
+      validCount++;
+    }
+  }
+  if (validCount === 0 && Object.keys(src).length > 0) {
+    throw new Error("找不到有效的作答狀態（good / bad）。");
+  }
+  return clean;
+}
+
+function applyImportedProgress(incoming, mode) {
+  const incomingCount = Object.keys(incoming).length;
+  if (mode === "replace") {
+    state.progress = { ...incoming };
+  } else {
+    state.progress = { ...state.progress, ...incoming };
+  }
+  saveProgress();
+  state.idx = 0;
+  rebuildDeck();
+  renderBrowse();
+  const totalCount = Object.keys(state.progress).length;
+  setSyncMsg(mode === "replace"
+    ? `已覆蓋匯入 ${incomingCount} 筆紀錄（目前共 ${totalCount} 筆）。`
+    : `已合併匯入 ${incomingCount} 筆紀錄（目前共 ${totalCount} 筆）。`);
+}
+
+document.getElementById("btnSync").addEventListener("click", openSyncModal);
+document.getElementById("btnSyncClose").addEventListener("click", closeSyncModal);
+syncModal.addEventListener("click", (e) => { if (e.target === syncModal) closeSyncModal(); });
+
+document.getElementById("btnSyncCopy").addEventListener("click", async () => {
+  const text = syncText.value.trim() || JSON.stringify({ v: 1, p: state.progress });
+  syncText.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    setSyncMsg("已複製進度碼！傳到另一台裝置後貼上即可。");
+  } catch (e) {
+    syncText.focus();
+    syncText.select();
+    try {
+      const ok = document.execCommand("copy");
+      setSyncMsg(ok ? "已複製進度碼！傳到另一台裝置後貼上即可。" : "已全選進度碼，請手動複製（Ctrl+C / 長按複製）。", !ok);
+    } catch (_) {
+      setSyncMsg("已全選進度碼，請手動複製（Ctrl+C / 長按複製）。", true);
+    }
+  }
+});
+
+document.getElementById("btnSyncMerge").addEventListener("click", () => {
+  try {
+    const incoming = parseSyncInput(syncText.value);
+    applyImportedProgress(incoming, "merge");
+  } catch (e) {
+    setSyncMsg(`匯入失敗：${e.message || "格式錯誤"}`, true);
+  }
+});
+
+document.getElementById("btnSyncReplace").addEventListener("click", () => {
+  try {
+    const incoming = parseSyncInput(syncText.value);
+    if (!confirm("確定要用貼上的進度碼「覆蓋」目前裝置的所有進度？")) return;
+    applyImportedProgress(incoming, "replace");
+  } catch (e) {
+    setSyncMsg(`匯入失敗：${e.message || "格式錯誤"}`, true);
+  }
+});
+
+document.getElementById("searchInput").addEventListener("input", renderBrowse);
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !syncModal.classList.contains("hidden")) { closeSyncModal(); return; }
+  if (!syncModal.classList.contains("hidden")) return;
+  if (document.getElementById("tab-practice").classList.contains("hidden")) return;
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.code === "Space") { e.preventDefault(); if (!state.revealed) reveal(); }
+  else if (e.key === "1" && state.revealed) grade("bad");
+  else if (e.key === "2" && state.revealed) grade("good");
+  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "ArrowRight") step(1);
+});
+
+
+// === iPhone 手勢支援（左滑下一題 / 右滑上一題）===
+let touchStartX = 0, touchStartY = 0;
+const stageEl = document.getElementById("cardStage");
+stageEl.addEventListener("touchstart", (e) => {
+  if (!e.touches || !e.touches[0]) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+stageEl.addEventListener("touchend", (e) => {
+  if (!e.changedTouches || !e.changedTouches[0]) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    if (dx < 0) step(1);
+    else step(-1);
+  }
+}, { passive: true });
+
+// 切換分頁時自動控制手機底部按鈕列
+document.querySelectorAll(".nav-tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.body.classList.toggle("no-practice", btn.dataset.tab !== "practice");
+  });
+});
+
+// === 初始化 ===
+loadState();
+renderRules();
+renderQuarantine();
+renderBrowse();
+rebuildDeck();
+</script>
+</body>
+</html>
