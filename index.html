@@ -286,6 +286,71 @@
     margin: 12px 0 18px;
     letter-spacing: 0.2px;
   }
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 4px;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    min-height: 46px;
+    border-radius: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .mcq-opt:hover { border-color: var(--accent); }
+  .mcq-key {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    margin-top: 1px;
+  }
+  .mcq-opt.is-correct {
+    border-color: var(--good);
+    background: rgba(16, 185, 129, 0.14);
+  }
+  .mcq-opt.is-correct .mcq-key {
+    background: var(--good);
+    color: #fff;
+  }
+  .mcq-opt.is-wrong {
+    border-color: var(--bad);
+    background: rgba(244, 63, 94, 0.14);
+  }
+  .mcq-opt.is-wrong .mcq-key {
+    background: var(--bad);
+    color: #fff;
+  }
+  .mcq-opt.is-dim {
+    opacity: 0.62;
+  }
+  .mcq-feedback {
+    margin: 10px 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .mcq-feedback.ok { color: var(--good); }
+  .mcq-feedback.err { color: var(--bad); }
   .answer-box {
     border-top: 1px dashed var(--border);
     padding-top: 18px;
@@ -590,6 +655,8 @@
           <div id="cardCounter">0 / 0</div>
         </div>
         <div class="question" id="cardQ"></div>
+        <div class="mcq-list hidden" id="mcqList"></div>
+        <div class="mcq-feedback hidden" id="mcqFeedback"></div>
         <div class="answer-box" id="answerBox">
           <div class="answer-hidden" id="answerHidden">點擊卡片或按 <span class="kbd">Space</span> 顯示正解</div>
           <div class="hidden" id="answerShown">
@@ -793,10 +860,10 @@ const CARDS = [
   { id:"M5-11", mod:"M5", cat:"電腦架構", q:"用來指明「記憶體位置」的匯流排？", a:"位址匯流排（address bus）", note:"同題：M5 #24" },
   { id:"M5-12", mod:"M5", cat:"進制", q:"二進位 110010 的十進位是？", a:"50", note:"32+16+2=50；同題：M5 #43" },
   { id:"M5-13", mod:"M5", cat:"ARINC", q:"ARINC 629 每條資料匯流排最多幾個電流模式耦合器？", a:"120 個" },
-  { id:"M5-14", mod:"M5", cat:"類比數位", q:"循進式（successive approximation）ADC 內常用的 DAC 類型？", a:"二進位權重型（binary weighted）", exam:true, code:"0020881" },
+  { id:"M5-14", mod:"M5", cat:"類比數位", q:"循進式（successive approximation）ADC 內常用的 DAC 類型？", a:"二進位權重型（binary weighted）", exam:true, code:"0020881", ansKey:"B", opts:[{"k":"A","t":"斜坡型（ramp type）"},{"k":"B","t":"二進位權重型（binary weighted type）"},{"k":"C","t":"連續近似型（successive approximation type）"},{"k":"D","t":"單極（unipolar type）"}] },
   { id:"M5-15", mod:"M5", cat:"邏輯閘", q:"NOR 閘的兩個輸入都反向後，等同哪種閘？", a:"AND 閘", note:"迪摩根定律" },
   { id:"M5-19", mod:"M5", cat:"進制", q:"二進位 1001010110 的十進位是？", a:"598", note:"512+64+16+4+2=598" },
-  { id:"M5-21", mod:"M5", cat:"類比數位", q:"雙極性 ADC 輸出中，MSB=1 代表？", a:"負輸入電壓", exam:true, code:"0020866" },
+  { id:"M5-21", mod:"M5", cat:"類比數位", q:"雙極性 ADC 輸出中，MSB=1 代表？", a:"負輸入電壓", exam:true, code:"0020866", ansKey:"B", opts:[{"k":"A","t":"零輸入電壓"},{"k":"B","t":"負輸入電壓"},{"k":"C","t":"正輸入電壓"}] },
   { id:"M5-23", mod:"M5", cat:"光纖/網路", q:"光纖分佈介面（FDDI）最高傳輸率？", a:"100 Mbps" },
   { id:"M5-25", mod:"M5", cat:"多工/解碼", q:"多工器（Multiplexer）的另兩個名稱？", a:"MUX 與 Data Selector（資料選擇器）" },
   { id:"M5-27", mod:"M5", cat:"電腦架構", q:"題庫舉例的小型積體電路是？", a:"控制處理器（CPU / control processor unit）" },
@@ -810,11 +877,11 @@ const CARDS = [
   { id:"M5-36", mod:"M5", cat:"訊號", q:"諧波（harmonics）的振幅會如何變化？", a:"隨諧波頻率次序衰減（decay）" },
   { id:"M5-38", mod:"M5", cat:"ARINC", q:"ARINC 629 匯流排如何收發資料？", a:"感應耦合（inductive coupling）", note:"同題：M5 #150" },
   { id:"M5-39", mod:"M5", cat:"EMI/ESD", q:"什麼設備完全不受電磁干擾（EMI）影響？", a:"光纖（fiber optics）" },
-  { id:"M5-40", mod:"M5", cat:"進制", q:"十進位 29 的二進位？", a:"11101（00011101）", note:"16+8+4+1=29；同題：M5 #199", exam:true, code:"0020819" },
+  { id:"M5-40", mod:"M5", cat:"進制", q:"十進位 29 的二進位？", a:"11101（00011101）", note:"16+8+4+1=29；同題：M5 #199", exam:true, code:"0020819", ansKey:"C", opts:[{"k":"A","t":"10111"},{"k":"B","t":"11011"},{"k":"C","t":"11101"},{"k":"D","t":"10101"}] },
   { id:"M5-41", mod:"M5", cat:"EMI/ESD", q:"靜電導電袋的主要材料？", a:"鋁箔（PET）" },
   { id:"M5-44", mod:"M5", cat:"訊號", q:"數位信號可表示為？", a:"一系列的整數（series of integers）" },
   { id:"M5-45", mod:"M5", cat:"航電顯示", q:"CRT 陰極射線管 X 極板與 Y 極板的作用？", a:"X 水平移動，Y 垂直移動" },
-  { id:"M5-47", mod:"M5", cat:"航電顯示", q:"PFD（主飛行顯示器）顯示哪些資訊？", a:"高度、姿態、垂直速度、航向", exam:true, code:"0020994" },
+  { id:"M5-47", mod:"M5", cat:"航電顯示", q:"PFD（主飛行顯示器）顯示哪些資訊？", a:"高度、姿態、垂直速度、航向", exam:true, code:"0020994", ansKey:"A", opts:[{"k":"A","t":"高度、姿態、垂直速度、航向"},{"k":"B","t":"高度、姿態、垂直速度、特高頻多向導航台方位"},{"k":"C","t":"高度、姿態、垂直速度、航向、特高頻多向導航儀飄移"},{"k":"D","t":"高度、姿態、垂直速度、航向、風速"}] },
   { id:"M5-49", mod:"M5", cat:"電腦架構", q:"CPU 操作所需程式儲存在哪？", a:"記憶體（memory unit）" },
   { id:"M5-50", mod:"M5", cat:"電腦架構", q:"執行實際加減運算的是電腦哪一部分？", a:"中央處理單元（CPU）" },
   { id:"M5-52", mod:"M5", cat:"EMI/ESD", q:"研究電磁能量不必要影響的分支科學叫？", a:"EMC（電磁相容性）" },
@@ -828,13 +895,13 @@ const CARDS = [
   { id:"M5-66", mod:"M5", cat:"航電顯示", q:"控制中心透過 ACARS 取得飛機維修狀況還需什麼系統？", a:"CMS ＋ VHF/衛星通訊系統" },
   { id:"M5-67", mod:"M5", cat:"進制", q:"二進位 1100001 − 101100 ＝？", a:"110101", note:"97 − 44 = 53" },
   { id:"M5-68", mod:"M5", cat:"進制", q:"十進位 7 轉二進位？", a:"111" },
-  { id:"M5-69", mod:"M5", cat:"邏輯閘", q:"AND 閘輸出為 1 的條件？", a:"輸入兩個皆為 1（全部為真）", note:"同題：M5 #183, #193", exam:true, code:"0048542" },
+  { id:"M5-69", mod:"M5", cat:"邏輯閘", q:"AND 閘輸出為 1 的條件？", a:"輸入兩個皆為 1（全部為真）", note:"同題：M5 #183, #193", exam:true, code:"0048542", ansKey:"C", opts:[{"k":"A","t":"A = 0, B = 0"},{"k":"B","t":"A = 1, B = 0"},{"k":"C","t":"A = 1, B = 1"},{"k":"D","t":"A = 0, B = 1"}] },
   { id:"M5-71", mod:"M5", cat:"多工/解碼", q:"4 擇 1 多工器至少需幾條選擇信號？", a:"2 條" },
   { id:"M5-72", mod:"M5", cat:"航電顯示", q:"駕駛艙內讀取維修資料的方式？", a:"MCDU ＋ 列印報告（printed reports）" },
   { id:"M5-73", mod:"M5", cat:"軟體安全", q:"安裝新軟體到 LRU 前必要的預防措施？", a:"確認僅授權軟體安裝，且不影響其他系統" },
   { id:"M5-74", mod:"M5", cat:"航電顯示", q:"ECAM 的主要功能？", a:"監控一般操作數據，顯示警告與系統資訊", note:"同題：M5 #126" },
   { id:"M5-75", mod:"M5", cat:"電腦架構", q:"ALU 的功用？", a:"CPU 內執行算術與邏輯運算的部分" },
-  { id:"M5-77", mod:"M5", cat:"ARINC", q:"飛機可否同時使用 ARINC 629 與 429？", a:"可以，經由介面卡檔案與信號閘道", exam:true, code:"0048484" },
+  { id:"M5-77", mod:"M5", cat:"ARINC", q:"飛機可否同時使用 ARINC 629 與 429？", a:"可以，經由介面卡檔案與信號閘道", exam:true, code:"0048484", ansKey:"B", opts:[{"k":"A","t":"可以使用 ARINC 629 和 ARINC 429，因為它們是相容的"},{"k":"B","t":"可以經由系統的介面卡檔案和信號閘道同時使用 ARINC 629 和 ARINC 429"},{"k":"C","t":"不能使用 ARINC 629 和 ARINC 429 的資料匯流排"},{"k":"D","t":"僅能使用 ARINC 629 標準"}] },
   { id:"M5-78", mod:"M5", cat:"記憶體", q:"飛機導航資料庫使用的記憶體類型？", a:"EPROM" },
   { id:"M5-79", mod:"M5", cat:"法規文件", q:"MOPS 代表？", a:"Minimum Operating and Performance Standards" },
   { id:"M5-80", mod:"M5", cat:"航電顯示", q:"EFIS 組件間的資料傳輸型態？", a:"數位信號（digital signals）" },
@@ -855,7 +922,7 @@ const CARDS = [
   { id:"M5-99", mod:"M5", cat:"ARINC", q:"ARINC 629 中 LRU 如何傳送？", a:"一個傳送、一個接收" },
   { id:"M5-100", mod:"M5", cat:"EMI/ESD", q:"ESD 防靜電手腕帶的電阻值範圍？", a:"0.25 – 1.5 MΩ" },
   { id:"M5-101", mod:"M5", cat:"訊號", q:"何謂頻譜（frequency spectrum）？", a:"頻率與振幅之關係" },
-  { id:"M5-102", mod:"M5", cat:"ARINC", q:"ARINC 429 接收器如何知道下一個 32-bit 字元開始？", a:"4 – 8 bits 間距（gap）後", exam:true, code:"0027082" },
+  { id:"M5-102", mod:"M5", cat:"ARINC", q:"ARINC 429 接收器如何知道下一個 32-bit 字元開始？", a:"4 – 8 bits 間距（gap）後", exam:true, code:"0027082", ansKey:"C", opts:[{"k":"A","t":"用內部的時脈信號"},{"k":"B","t":"2 - 4 bits 間距以後"},{"k":"C","t":"4 - 8 bits 間距以後"}] },
   { id:"M5-103", mod:"M5", cat:"電腦架構", q:"ALU 中乘法如何達成？", a:"由加法（by addition）" },
   { id:"M5-104", mod:"M5", cat:"軟體安全", q:"EEC 軟體載入的最後階段？", a:"確認所上載的軟體（verifying）" },
   { id:"M5-106", mod:"M5", cat:"ARINC", q:"ARINC 429 使用哪種編碼方式？", a:"雙向傳輸歸零編碼（BPRZ）" },
@@ -875,8 +942,8 @@ const CARDS = [
   { id:"M5-123", mod:"M5", cat:"多工/解碼", q:"4 條輸出線的編碼器，最多幾條獨立輸入線？", a:"16 條（2^4）" },
   { id:"M5-124", mod:"M5", cat:"航電顯示", q:"彩色 CRT 顯示器裡有幾個陰極？", a:"3 個（R/G/B）" },
   { id:"M5-125", mod:"M5", cat:"邏輯閘", q:"二進位計數器每一級的時脈輸入來自？", a:"前一級的輸出 Q" },
-  { id:"M5-128", mod:"M5", cat:"ARINC", q:"數位匯流排（digital bus）定義？", a:"數位裝置間用於交換數位資訊的路徑", exam:true, code:"0021111" },
-  { id:"M5-129", mod:"M5", cat:"ARINC", q:"ARINC 429 字元的 Label（標記）表示？", a:"資料字元的內容", exam:true, code:"0048467" },
+  { id:"M5-128", mod:"M5", cat:"ARINC", q:"數位匯流排（digital bus）定義？", a:"數位裝置間用於交換數位資訊的路徑", exam:true, code:"0021111", ansKey:"A", opts:[{"k":"A","t":"數位裝置間，用於數位資訊交流之路徑或電路"},{"k":"B","t":"用來傳遞直流信號之路徑或電路"},{"k":"C","t":"用來傳遞交流電源之電路"}] },
+  { id:"M5-129", mod:"M5", cat:"ARINC", q:"ARINC 429 字元的 Label（標記）表示？", a:"資料字元的內容", exam:true, code:"0048467", ansKey:"B", opts:[{"k":"A","t":"十六進位（hexadecimal）"},{"k":"B","t":"八進位（octal）"},{"k":"C","t":"二進位（binary）"}] },
   { id:"M5-132", mod:"M5", cat:"航電顯示", q:"水平狀態指示器（HSI）使用來自哪個接收器的資訊？", a:"VOR 接收器" },
   { id:"M5-134", mod:"M5", cat:"航電顯示", q:"CRT 全面積掃描由何者控制？", a:"X-Y 偏掃板" },
   { id:"M5-135", mod:"M5", cat:"EMI/ESD", q:"摩擦產生靜電時帶負電的材料？", a:"聚酯纖維（polyester）" },
@@ -896,34 +963,34 @@ const CARDS = [
   { id:"M5-156", mod:"M5", cat:"航電顯示", q:"FMS 四大基本功能？", a:"導航、自動飛行控制、性能管理、系統監控（1,2,3,4）" },
   { id:"M5-158", mod:"M5", cat:"航電顯示", q:"FMS 運作錯誤如何偵測？", a:"連續基準上自動比較輸出" },
   { id:"M5-159", mod:"M5", cat:"軟體安全", q:"安裝軟體到 LRU 時「不正確」的行為？", a:"安裝所有跟指令一起送來的軟體" },
-  { id:"M5-160", mod:"M5", cat:"光纖", q:"光在光纖中以下列何種方式傳遞？", a:"內部全反射（total internal reflection）", exam:true, code:"0020871" },
-  { id:"M5-161", mod:"M5", cat:"EMI/ESD", q:"處理 ESDS 元件須避免何種環境？", a:"乾燥環境（dry environment）", exam:true, code:"0021076" },
+  { id:"M5-160", mod:"M5", cat:"光纖", q:"光在光纖中以下列何種方式傳遞？", a:"內部全反射（total internal reflection）", exam:true, code:"0020871", ansKey:"C", opts:[{"k":"A","t":"模態散射"},{"k":"B","t":"連續折射"},{"k":"C","t":"內部全反射"}] },
+  { id:"M5-161", mod:"M5", cat:"EMI/ESD", q:"處理 ESDS 元件須避免何種環境？", a:"乾燥環境（dry environment）", exam:true, code:"0021076", ansKey:"A", opts:[{"k":"A","t":"乾燥環境"},{"k":"B","t":"潮濕環境"},{"k":"C","t":"寒冷環境"}] },
   { id:"M5-162", mod:"M5", cat:"軟體安全", q:"核心軟體修改須得到誰的同意？", a:"航空公司工程部、飛機製造商、LRU 製造商（1,2,3）", note:"同題：M5 #246" },
-  { id:"M5-164", mod:"M5", cat:"EMI/ESD", q:"外部輻射或感應影響電路的干擾稱？", a:"EMI（電磁干擾）", exam:true, code:"0027303" },
+  { id:"M5-164", mod:"M5", cat:"EMI/ESD", q:"外部輻射或感應影響電路的干擾稱？", a:"EMI（電磁干擾）", exam:true, code:"0027303", ansKey:"B", opts:[{"k":"A","t":"高強度輻射場（HIRF）"},{"k":"B","t":"電磁干擾（EMI）"},{"k":"C","t":"電磁相容（EMC）"}] },
   { id:"M5-165", mod:"M5", cat:"電腦架構", q:"用助記符號（mnemonics）編寫的程式叫？", a:"組合語言程式（assembly language）" },
-  { id:"M5-166", mod:"M5", cat:"航電顯示", q:"CRT 顯示器內部最高電壓可達？", a:"40,000 V", exam:true, code:"0027597" },
+  { id:"M5-166", mod:"M5", cat:"航電顯示", q:"CRT 顯示器內部最高電壓可達？", a:"40,000 V", exam:true, code:"0027597", ansKey:"D", opts:[{"k":"A","t":"110 V"},{"k":"B","t":"400 V"},{"k":"D","t":"40,000 V"}] },
   { id:"M5-167", mod:"M5", cat:"ARINC", q:"MIL-STD-1773B 使用的資料傳輸媒介？", a:"光纖纜線（fiber optic）" },
   { id:"M5-168", mod:"M5", cat:"電腦架構", q:"晶圓切割出的單一積體電路稱為？", a:"die（晶粒）" },
   { id:"M5-169", mod:"M5", cat:"多工/解碼", q:"16 輸出線解多工器至少需幾條選擇線？", a:"4 條（2^4=16）" },
   { id:"M5-170", mod:"M5", cat:"航電顯示", q:"ACARS 的主要功能？", a:"飛機與地面間的資料鏈通訊系統", note:"全名：Aircraft Communications Addressing and Reporting System" },
   { id:"M5-172", mod:"M5", cat:"EMI/ESD", q:"ESD 會造成哪些微結構缺陷？（過熱/刮痕/變形）", a:"局部過熱與局部刮痕（1 和 2）" },
-  { id:"M5-173", mod:"M5", cat:"儀表", q:"ATE（自動測試設備）哪項描述「不正確」？", a:"說它是「飛行監視器」（實為地面測試儀器）", exam:true, code:"0021097" },
+  { id:"M5-173", mod:"M5", cat:"儀表", q:"ATE（自動測試設備）哪項描述「不正確」？", a:"說它是「飛行監視器」（實為地面測試儀器）", exam:true, code:"0021097", ansKey:"A", opts:[{"k":"A","t":"ATE 是使用外部設備作專用於飛行監控，能提供不同多樣之功能檢查"},{"k":"B","t":"ATE 是專用之地面儀器測試，能對 LRU 提供不同多樣之功能檢查"},{"k":"C","t":"ATE 是專用於特定之航電系統且製造和發展非常昂貴"}] },
   { id:"M5-175", mod:"M5", cat:"航電顯示", q:"EADI 上飛行指引指令（Flight Director）是什麼顏色？", a:"紫紅色（magenta）" },
   { id:"M5-176", mod:"M5", cat:"ARINC", q:"ARINC 429 使用哪種數字系統？", a:"BCD（二進位編碼十進位數）" },
-  { id:"M5-178", mod:"M5", cat:"邏輯閘", q:"標準 TTL 邏輯閘的扇出（fan-out）數？", a:"10 個", exam:true, code:"0020801" },
+  { id:"M5-178", mod:"M5", cat:"邏輯閘", q:"標準 TTL 邏輯閘的扇出（fan-out）數？", a:"10 個", exam:true, code:"0020801", ansKey:"C", opts:[{"k":"A","t":"1 個"},{"k":"B","t":"5 個"},{"k":"C","t":"10 個"}] },
   { id:"M5-179", mod:"M5", cat:"進制", q:"傳輸一個十進制數字需幾個 bit？", a:"4 bits" },
   { id:"M5-181", mod:"M5", cat:"航電顯示", q:"駕駛艙 EIS 顯示器可否互換？", a:"可以，因為完全相同" },
   { id:"M5-182", mod:"M5", cat:"航電顯示", q:"各 IRS 加速度計間的安裝夾角？", a:"90 度" },
   { id:"M5-184", mod:"M5", cat:"類比數位", q:"鋸齒原理（sawtooth）ADC 的缺點？", a:"較高的輸入電壓無法正確轉換" },
   { id:"M5-185", mod:"M5", cat:"航電顯示", q:"機長與副駕駛的 Basic T 儀表配置有何差異？", a:"兩者完全相同" },
   { id:"M5-187", mod:"M5", cat:"航電顯示", q:"對 GPS 衛星哪項正確？", a:"內有原子鐘（atomic clocks inside）" },
-  { id:"M5-188", mod:"M5", cat:"航電顯示", q:"七段顯示器亮 a, b, c, d, g 顯示哪個數字？", a:"3", exam:true, code:"0020800" },
-  { id:"M5-191", mod:"M5", cat:"航電顯示", q:"大型民航機 EFIS 通常包含？", a:"分離的主飛行顯示器（PFD）與導航顯示器（ND）", exam:true, code:"0020883" },
+  { id:"M5-188", mod:"M5", cat:"航電顯示", q:"七段顯示器亮 a, b, c, d, g 顯示哪個數字？", a:"3", exam:true, code:"0020800", ansKey:"B", opts:[{"k":"A","t":"2"},{"k":"B","t":"3"},{"k":"C","t":"5"}] },
+  { id:"M5-191", mod:"M5", cat:"航電顯示", q:"大型民航機 EFIS 通常包含？", a:"分離的主飛行顯示器（PFD）與導航顯示器（ND）", exam:true, code:"0020883", ansKey:"B", opts:[{"k":"A","t":"單一多功能顯示器"},{"k":"B","t":"分離之主飛行顯示器與導航顯示器"},{"k":"C","t":"主顯示器與多種備份儀表"}] },
   { id:"M5-192", mod:"M5", cat:"進制", q:"2^3 的十進位值？", a:"8" },
   { id:"M5-194", mod:"M5", cat:"EMI/ESD", q:"運送 ESD 組件的最佳材料？", a:"導電材料（conductive material）" },
   { id:"M5-195", mod:"M5", cat:"記憶體", q:"DRAM（動態 RAM）的儲存原理？", a:"以電容原理儲存資料" },
   { id:"M5-196", mod:"M5", cat:"多工/解碼", q:"8 線多工器需要幾條位址線？", a:"3 條（2^3=8）" },
-  { id:"M5-200", mod:"M5", cat:"類比數位", q:"哪種設備裡面有 A/D 轉換器？", a:"數位歐姆表（digital ohmmeter）", exam:true, code:"0027377" },
+  { id:"M5-200", mod:"M5", cat:"類比數位", q:"哪種設備裡面有 A/D 轉換器？", a:"數位歐姆表（digital ohmmeter）", exam:true, code:"0027377", ansKey:"B", opts:[{"k":"A","t":"刻度盤歐姆表"},{"k":"B","t":"數位歐姆表"},{"k":"C","t":"電子錶"}] },
   { id:"M5-201", mod:"M5", cat:"法規文件", q:"處理航空電子硬體環境測試的 RTCA 文件？", a:"DO-160" },
   { id:"M5-202", mod:"M5", cat:"航電顯示", q:"ACARS 的 Uplink？", a:"用 VHF/HF 從地面傳到飛機上" },
   { id:"M5-203", mod:"M5", cat:"航電顯示", q:"使用 LCD 的優點？", a:"較低的重量" },
@@ -935,14 +1002,14 @@ const CARDS = [
   { id:"M5-213", mod:"M5", cat:"電腦架構", q:"電腦運作必須具備哪三種匯流排？", a:"資料、控制、位址匯流排" },
   { id:"M5-215", mod:"M5", cat:"航電顯示", q:"GPS 的功能？", a:"衛星導航系統，提高飛機位置準確性" },
   { id:"M5-216", mod:"M5", cat:"多工/解碼", q:"3 位元二進位計數器的計數週期？", a:"8 個 clock cycles" },
-  { id:"M5-217", mod:"M5", cat:"航電顯示", q:"何者不用來將 ACMS 資料經由 ACARS 回報？", a:"GPS", exam:true, code:"0021156" },
+  { id:"M5-217", mod:"M5", cat:"航電顯示", q:"何者不用來將 ACMS 資料經由 ACARS 回報？", a:"GPS", exam:true, code:"0021156", ansKey:"C", opts:[{"k":"A","t":"VHF 無線電"},{"k":"B","t":"衛星通訊系統"},{"k":"C","t":"GPS"}] },
   { id:"M5-218", mod:"M5", cat:"多工/解碼", q:"評定不同輸入等級的編碼器電路？", a:"優先編碼器（priority encoder）" },
   { id:"M5-219", mod:"M5", cat:"多工/解碼", q:"多工器中如何將並聯轉成串聯？", a:"透過移位暫存器（shift register）" },
   { id:"M5-221", mod:"M5", cat:"多工/解碼", q:"多工系統可用於哪種資料？", a:"類比資料與數位資料均可" },
   { id:"M5-224", mod:"M5", cat:"法規文件", q:"起飛降落禁使用電子設備的規定由誰制定？", a:"台灣民航局（CAA）" },
   { id:"M5-225", mod:"M5", cat:"航電顯示", q:"GPS 提供 NAV 模式至少需要幾顆衛星？", a:"3 顆" },
   { id:"M5-227", mod:"M5", cat:"法規文件", q:"ED-14 是什麼文件？", a:"EUROCAE 航電硬體環境測試文件", note:"對應美規 DO-160" },
-  { id:"M5-229", mod:"M5", cat:"航電顯示", q:"Basic T 儀表配置左右位置？", a:"空速表左側、高度表右側", exam:true, code:"0020862" },
+  { id:"M5-229", mod:"M5", cat:"航電顯示", q:"Basic T 儀表配置左右位置？", a:"空速表左側、高度表右側", exam:true, code:"0020862", ansKey:"C", opts:[{"k":"A","t":"姿態方位儀位於左側，空速表位於右側"},{"k":"B","t":"姿態方位儀位於左側，水平狀態儀位於右側"},{"k":"C","t":"空速表位於左側，高度表位於右側"}] },
   { id:"M5-231", mod:"M5", cat:"電腦架構", q:"PC 與飛機控制電腦的主要差別？", a:"飛機電腦專用於特定功能；PC 依軟體改變功能" },
   { id:"M5-239", mod:"M5", cat:"邏輯閘", q:"D-type Flip-Flop 用作？", a:"閂（latch）" },
   { id:"M5-241", mod:"M5", cat:"儀表", q:"測量極高阻抗數值的儀器？", a:"百萬歐姆計（megohmmeter）" },
@@ -950,11 +1017,11 @@ const CARDS = [
   { id:"M5-244", mod:"M5", cat:"ARINC", q:"ARINC 429 同位位元（parity bit）的用途？", a:"檢查傳輸過程中字元是否損壞" },
   { id:"M5-248", mod:"M5", cat:"記憶體", q:"關閉電源後資料不會喪失的記憶體？", a:"唯讀記憶體（ROM）" },
   { id:"M5-250", mod:"M5", cat:"電腦架構", q:"用於作為資訊或資料來源的電腦？", a:"參考電腦（reference computer）" },
-  { id:"M5-251", mod:"M5", cat:"進制", q:"二進位 10110 的「2 的補數」？", a:"1010（01010）", note:"反相 01001 + 1 = 01010", exam:true, code:"0020838" },
+  { id:"M5-251", mod:"M5", cat:"進制", q:"二進位 10110 的「2 的補數」？", a:"1010（01010）", note:"反相 01001 + 1 = 01010", exam:true, code:"0020838", ansKey:"A", opts:[{"k":"A","t":"01010"},{"k":"B","t":"01001"},{"k":"C","t":"10001"}] },
   { id:"M5-252", mod:"M5", cat:"ARINC", q:"什麼系統使用基數 8（八進位）？", a:"ARINC 429 的資料字元標籤（label）" },
   { id:"M5-255", mod:"M5", cat:"進制", q:"3 位數二進制有多少可能變化？", a:"8 種（2^3）" },
   { id:"M5-256", mod:"M5", cat:"航電顯示", q:"TFT-LCD 的故障點（faulty dots）包括？", a:"始終亮著、不亮、閃爍（1,2,3 皆是）" },
-  { id:"M5-257", mod:"M5", cat:"ARINC", q:"ARINC 429 的架構定義？", a:"2 線串列、一發多收的電氣與資料格式標準", exam:true, code:"0027570" },
+  { id:"M5-257", mod:"M5", cat:"ARINC", q:"ARINC 429 的架構定義？", a:"2 線串列、一發多收的電氣與資料格式標準", exam:true, code:"0027570", ansKey:"B", opts:[{"k":"A","t":"它是一種用於飛機機載維護系統的標準"},{"k":"B","t":"它是電氣和數據格式標準，由 2 線串列匯流排及一個發送方和許多收聽器組成"},{"k":"C","t":"它是一個多重發送器通訊協定，其中許多單位共用相同的匯流排"}] },
   { id:"M5-260", mod:"M5", cat:"航電顯示", q:"TCAS 的功能？", a:"減少飛機空中碰撞意外" },
   { id:"M5-261", mod:"M5", cat:"航電顯示", q:"典型 EFIS 多功能顯示器（MFD）位於？", a:"儀表板中央" },
   { id:"M5-262", mod:"M5", cat:"航電顯示", q:"LCD 全名？", a:"Liquid Crystal Display（液晶顯示器）" },
@@ -962,36 +1029,36 @@ const CARDS = [
   // ---- Module 11（已去除 #293-#357 共 65 題重複副本及內部重複）----
   { id:"M11-1", mod:"M11", cat:"空調/氣動", q:"空調空氣的主要特徵？", a:"調節溫度與壓力" },
   { id:"M11-2", mod:"M11", cat:"起落架/煞車", q:"自動調整式多盤煞車如何檢查磨耗？", a:"踩下煞車並檢查指示銷突出量" },
-  { id:"M11-3", mod:"M11", cat:"結構/管路", q:"軟鋁管（1100/3003/5052）可靠手折彎的最大管徑？", a:"1/4 in 以下", note:"同題：M11 #293", exam:true, code:"0022400" },
+  { id:"M11-3", mod:"M11", cat:"結構/管路", q:"軟鋁管（1100/3003/5052）可靠手折彎的最大管徑？", a:"1/4 in 以下", note:"同題：M11 #293", exam:true, code:"0022400", ansKey:"C", opts:[{"k":"A","t":"小於5/16 in"},{"k":"B","t":"小於5/8 in"},{"k":"C","t":"小於1/4 in"}] },
   { id:"M11-4", mod:"M11", cat:"飛操", q:"線控飛操飛機中，什麼控制滾轉擾流板？", a:"飛行控制電腦（FCC）", note:"同題：M11 #254" },
   { id:"M11-5", mod:"M11", cat:"結構/管路", q:"半硬殼機身受力彎曲時，哪個元件防壓縮/屈曲？", a:"縱樑（stringers）" },
-  { id:"M11-6", mod:"M11", cat:"加壓", q:"達最大差壓且客艙壓再升高時，差動膜盒會？", a:"讓加壓關閉直到漏氣使壓力下降", note:"同題：M11 #281, #307", exam:true, code:"0051479" },
-  { id:"M11-7", mod:"M11", cat:"飛操", q:"全線控飛機如何減小機翼根部彎曲力矩？", a:"副翼對稱的使用", note:"同題：M11 #350", exam:true, code:"0050633" },
+  { id:"M11-6", mod:"M11", cat:"加壓", q:"達最大差壓且客艙壓再升高時，差動膜盒會？", a:"讓加壓關閉直到漏氣使壓力下降", note:"同題：M11 #281, #307", exam:true, code:"0051479", ansKey:"B", opts:[{"k":"A","t":"有一個恆定之質量流量"},{"k":"B","t":"讓加壓關掉直到漏氣致使壓力下降"},{"k":"C","t":"讓所有加壓空氣溢出機外"}] },
+  { id:"M11-7", mod:"M11", cat:"飛操", q:"全線控飛機如何減小機翼根部彎曲力矩？", a:"副翼對稱的使用", note:"同題：M11 #350", exam:true, code:"0050633", ansKey:"C", opts:[{"k":"A","t":"把一個機翼油箱的燃油傳送到另一個油箱"},{"k":"B","t":"操作升降舵"},{"k":"C","t":"副翼對稱的使用"}] },
   { id:"M11-8", mod:"M11", cat:"飛操", q:"動力操作飛操面的移動範圍受什麼限制？", a:"控制系統中的機械止檔" },
   { id:"M11-9", mod:"M11", cat:"氧氣", q:"氧氣指示由綠色轉為琥珀色代表？", a:"氧氣壓力偏低" },
   { id:"M11-10", mod:"M11", cat:"結構/管路", q:"機身站位（fuselage station）單位？", a:"吋（inches）" },
-  { id:"M11-11", mod:"M11", cat:"電力", q:"恆頻交流發電機並聯時須維持輸出電壓相同的原因？", a:"防止發電機間產生大幅循環電流", note:"同題：M11 #346", exam:true, code:"0050827" },
+  { id:"M11-11", mod:"M11", cat:"電力", q:"恆頻交流發電機並聯時須維持輸出電壓相同的原因？", a:"防止發電機間產生大幅循環電流", note:"同題：M11 #346", exam:true, code:"0050827", ansKey:"A", opts:[{"k":"A","t":"防止兩個或多個發電機之間的循環電流大幅增加"},{"k":"B","t":"防止兩個或多個變壓整流器之間的循環電流形成"},{"k":"C","t":"防止恆速驅動器衝擊負荷"}] },
   { id:"M11-12", mod:"M11", cat:"燃油", q:"燃油液面增加時，電容式油量計電容將？", a:"增加" },
   { id:"M11-13", mod:"M11", cat:"液壓", q:"儲壓器預充 1000 psi，系統加壓到 3000 psi 時氣室壓力？", a:"3000 psi" },
-  { id:"M11-14", mod:"M11", cat:"加壓", q:"防止客艙壓力超壓的元件？", a:"安全閥（safety valve）", note:"同題：M11 #333", exam:true, code:"0022480" },
+  { id:"M11-14", mod:"M11", cat:"加壓", q:"防止客艙壓力超壓的元件？", a:"安全閥（safety valve）", note:"同題：M11 #333", exam:true, code:"0022480", ansKey:"A", opts:[{"k":"A","t":"安全閥"},{"k":"B","t":"外流閥(outflow valve)"},{"k":"C","t":"負壓釋放閥"}] },
   { id:"M11-15", mod:"M11", cat:"電力", q:"鎳鎘電瓶（Ni-Cad）較佳的充電方式？", a:"恆電流（constant current）" },
   { id:"M11-16", mod:"M11", cat:"防火", q:"火警線（firewire）的外殼電位？", a:"與接地相同電位" },
   { id:"M11-17", mod:"M11", cat:"燃油", q:"最普遍的渦輪民航客機燃油？", a:"Jet A1" },
-  { id:"M11-18", mod:"M11", cat:"結構/管路", q:"使用 MS20426 鉚釘時，一般邊緣距離？", a:"2.5D（兩點五倍直徑）", note:"同題：M11 #296", exam:true, code:"0022212" },
+  { id:"M11-18", mod:"M11", cat:"結構/管路", q:"使用 MS20426 鉚釘時，一般邊緣距離？", a:"2.5D（兩點五倍直徑）", note:"同題：M11 #296", exam:true, code:"0022212", ansKey:"B", opts:[{"k":"A","t":"兩倍鉚釘直徑"},{"k":"B","t":"兩點五倍鉚釘直徑"},{"k":"C","t":"三倍鉚釘直徑"}] },
   { id:"M11-20", mod:"M11", cat:"緊急/客艙", q:"緊急時切割輕型結構、面板與窗口的裝備？", a:"斧頭（crash axe）" },
   { id:"M11-21", mod:"M11", cat:"結構/管路", q:"翼裝式發動機與機翼油箱的好處？", a:"提供機翼彎曲舒緩（wing bending relief）" },
   { id:"M11-22", mod:"M11", cat:"空調/氣動", q:"空氣循環式冷卻系統（ACM）工作流程順序？", a:"熱交換器 → 壓縮器 → 第二級熱交換器 → 渦輪降溫" },
-  { id:"M11-23", mod:"M11", cat:"氣動/空速", q:"馬赫數（Mach number）定義？", a:"真實空速（TAS）÷ 局部音速", note:"同題：M11 #166, #302", exam:true, code:"0028648" },
-  { id:"M11-24", mod:"M11", cat:"電力", q:"10W 與 20W 燈並聯接 30V，跨 10W 燈的電壓？", a:"等於跨 20W 燈的電壓（並聯同壓）", note:"同題：M11 #357", exam:true, code:"0052046" },
+  { id:"M11-23", mod:"M11", cat:"氣動/空速", q:"馬赫數（Mach number）定義？", a:"真實空速（TAS）÷ 局部音速", note:"同題：M11 #166, #302", exam:true, code:"0028648", ansKey:"C", opts:[{"k":"A","t":"地面速度"},{"k":"B","t":"指示空速"},{"k":"C","t":"真實空速"}] },
+  { id:"M11-24", mod:"M11", cat:"電力", q:"10W 與 20W 燈並聯接 30V，跨 10W 燈的電壓？", a:"等於跨 20W 燈的電壓（並聯同壓）", note:"同題：M11 #357", exam:true, code:"0052046", ansKey:"A", opts:[{"k":"A","t":"等於跨過20瓦燈的電壓"},{"k":"B","t":"等於跨過20瓦燈的一半電壓"},{"k":"C","t":"等於三分之一的進入電壓"}] },
   { id:"M11-25", mod:"M11", cat:"飛操", q:"質量平衡（mass balance）操縱面的方法？", a:"在鉸鏈線「前方」加配重" },
   { id:"M11-26", mod:"M11", cat:"緊急/客艙", q:"客艙地板緊急逃生燈光間距？", a:"40 吋" },
   { id:"M11-27", mod:"M11", cat:"防除冰", q:"機翼結冰的成因？", a:"過冷水滴接觸機翼瞬間改變狀態" },
   { id:"M11-28", mod:"M11", cat:"電力", q:"現代飛機閃光燈（strobe）多採用？", a:"氣體脈衝放電式" },
   { id:"M11-30", mod:"M11", cat:"結構/管路", q:"拉桿（tie rod）設計承受哪種負載？", a:"張力（tension）" },
   { id:"M11-31", mod:"M11", cat:"氣動/空速", q:"低厚度/弦長比機翼的臨界馬赫數？", a:"高於高厚度/弦長比機翼" },
-  { id:"M11-32", mod:"M11", cat:"燃油", q:"進入油箱作業時應「避免」的步驟？", a:"在空調建築裡抽油或排氣", note:"同題：M11 #352", exam:true, code:"0022550" },
-  { id:"M11-33", mod:"M11", cat:"電力", q:"電晶體電壓調節器中由什麼控制輸出電壓？", a:"稽納二極體與電晶體", note:"同題：M11 #322", exam:true, code:"0050864" },
-  { id:"M11-34", mod:"M11", cat:"加壓", q:"客艙高度低於機場且在地面覆蓋 squat switch，外流閥？", a:"保持關閉", note:"同題：M11 #324", exam:true, code:"0051508" },
+  { id:"M11-32", mod:"M11", cat:"燃油", q:"進入油箱作業時應「避免」的步驟？", a:"在空調建築裡抽油或排氣", note:"同題：M11 #352", exam:true, code:"0022550", ansKey:"C", opts:[{"k":"A","t":"在油箱工作期間油箱排氣必須持續進行"},{"k":"B","t":"在油箱外必須有一助手以便須執行救援"},{"k":"C","t":"執行抽油或在有空調的建築裡執行油箱排氣"}] },
+  { id:"M11-33", mod:"M11", cat:"電力", q:"電晶體電壓調節器中由什麼控制輸出電壓？", a:"稽納二極體與電晶體", note:"同題：M11 #322", exam:true, code:"0050864", ansKey:"A", opts:[{"k":"A","t":"齊納二極管和電晶體"},{"k":"B","t":"變壓器和電晶體"},{"k":"C","t":"二極管和變壓器"}] },
+  { id:"M11-34", mod:"M11", cat:"加壓", q:"客艙高度低於機場且在地面覆蓋 squat switch，外流閥？", a:"保持關閉", note:"同題：M11 #324", exam:true, code:"0051508", ansKey:"B", opts:[{"k":"A","t":"打開"},{"k":"B","t":"保持關閉"},{"k":"C","t":"不會運作"}] },
   { id:"M11-35", mod:"M11", cat:"起落架/煞車", q:"測量油氣式減震支柱伸長量與壓力的目的？", a:"確定液壓油量與氮氣是否適當" },
   { id:"M11-41", mod:"M11", cat:"結構/管路", q:"懸臂翼（cantilever wing）常見於？", a:"常用客機機翼" },
   { id:"M11-42", mod:"M11", cat:"防火", q:"拉起滅火手柄時會發生什麼？", a:"紅燈亮、發電機/液壓/燃油切斷" },
@@ -1001,7 +1068,7 @@ const CARDS = [
   { id:"M11-46", mod:"M11", cat:"電力", q:"現場檢查 Ni-Cad 電瓶狀態的方法？", a:"有負載時在駕駛艙用電壓表量" },
   { id:"M11-47", mod:"M11", cat:"防除冰", q:"固定前緣除冰靴前須先做什麼？", a:"除掉所有的漆" },
   { id:"M11-48", mod:"M11", cat:"空調/氣動", q:"駕駛艙內每人/每分鐘需多少新鮮空氣？", a:"每分鐘 10 立方呎" },
-  { id:"M11-50", mod:"M11", cat:"航電/儀表", q:"自由陀螺儀必須安裝在什麼上？", a:"環架（gimbal）", note:"同題：M11 #338", exam:true, code:"0022483" },
+  { id:"M11-50", mod:"M11", cat:"航電/儀表", q:"自由陀螺儀必須安裝在什麼上？", a:"環架（gimbal）", note:"同題：M11 #338", exam:true, code:"0022483", ansKey:"C", opts:[{"k":"A","t":"在真空下操作"},{"k":"B","t":"與機殼結合"},{"k":"C","t":"安裝在環架上"}] },
   { id:"M11-51", mod:"M11", cat:"結構/管路", q:"機翼弦線如何量測？", a:"前緣至後緣" },
   { id:"M11-52", mod:"M11", cat:"結構/管路", q:"風擋窗結構中乙烯基中間層（vinyl interlayer）目的？", a:"使能包含加熱層" },
   { id:"M11-53", mod:"M11", cat:"防火", q:"哪種火災偵測器比較參考溫度與上升溫度？", a:"熱電偶（thermocouple）" },
@@ -1009,9 +1076,9 @@ const CARDS = [
   { id:"M11-57", mod:"M11", cat:"飛操", q:"克服穿音速區無效操縱面的裝置？", a:"可調式水平安定面（THS）" },
   { id:"M11-58", mod:"M11", cat:"燃油", q:"雙發正常時左右燃油不均衡怎麼處理？", a:"先開交輸閥，再關油量較少油箱的增壓泵" },
   { id:"M11-61", mod:"M11", cat:"氧氣", q:"把高壓氧氣瓶調成低系統壓力的元件？", a:"壓力減壓瓣" },
-  { id:"M11-62", mod:"M11", cat:"空調/氣動", q:"隔絕左右翼 pneumatic duct 的閥門？", a:"Cross-bleed valve（交互供氣閥）", note:"同題：M11 #306", exam:true, code:"0051503" },
+  { id:"M11-62", mod:"M11", cat:"空調/氣動", q:"隔絕左右翼 pneumatic duct 的閥門？", a:"Cross-bleed valve（交互供氣閥）", note:"同題：M11 #306", exam:true, code:"0051503", ansKey:"C", opts:[{"k":"A","t":"a check valve"},{"k":"B","t":"a bleed valve"},{"k":"C","t":"a cross-bleed valve"}] },
   { id:"M11-63", mod:"M11", cat:"氧氣", q:"手提式氧氣瓶外觀顏色？", a:"綠色" },
-  { id:"M11-64", mod:"M11", cat:"加壓", q:"執行艙壓洩漏測試時使用哪種模式加壓？", a:"手動模式（manual mode）", note:"同題：M11 #320", exam:true, code:"0051070" },
+  { id:"M11-64", mod:"M11", cat:"加壓", q:"執行艙壓洩漏測試時使用哪種模式加壓？", a:"手動模式（manual mode）", note:"同題：M11 #320", exam:true, code:"0051070", ansKey:"C", opts:[{"k":"A","t":"自動模式"},{"k":"B","t":"前置加壓模式"},{"k":"C","t":"手動模式"}] },
   { id:"M11-65", mod:"M11", cat:"水/廢水", q:"更換飲用水系統洩壓閥前應先？", a:"將氣動系統洩壓" },
   { id:"M11-66", mod:"M11", cat:"空調/氣動", q:"飛機上有幾個氣動控制器（pneumatic controller）？", a:"與發動機供氣系統數量一致" },
   { id:"M11-67", mod:"M11", cat:"液壓", q:"液壓泵洩壓電磁閥（depressurising solenoid）動作？", a:"通電關閉（energised closed for fail-safe）" },
@@ -1021,38 +1088,38 @@ const CARDS = [
   { id:"M11-71", mod:"M11", cat:"液壓", q:"磷酸酯（Skydrol）液壓油使用的密封材質？", a:"丁基合成橡膠（Butyl/EPR/Teflon）", note:"同題：M11 #185" },
   { id:"M11-73", mod:"M11", cat:"結構/管路", q:"Fiber type 自鎖螺帽不可用在何種螺桿？", a:"需承受轉動處" },
   { id:"M11-75", mod:"M11", cat:"結構/管路", q:"飛機噴漆理想溫濕度條件？", a:"15–25°C、濕度低於 75%" },
-  { id:"M11-76", mod:"M11", cat:"氣動/空速", q:"斜震波下游速度與上游相比？", a:"速度比上游低", note:"同題：M11 #294", exam:true, code:"0051794" },
+  { id:"M11-76", mod:"M11", cat:"氣動/空速", q:"斜震波下游速度與上游相比？", a:"速度比上游低", note:"同題：M11 #294", exam:true, code:"0051794", ansKey:"C", opts:[{"k":"A","t":"超音速"},{"k":"B","t":"跟上游一樣"},{"k":"C","t":"速度比上游低"}] },
   { id:"M11-78", mod:"M11", cat:"水/廢水", q:"廁所漏水時隔離供水的閥門？", a:"手動關閉閥門" },
-  { id:"M11-80", mod:"M11", cat:"航電/儀表", q:"INS 加速度計的構造？", a:"試管中兩彈簧間懸吊的質塊", note:"同題：M11 #341", exam:true, code:"0051120" },
-  { id:"M11-82", mod:"M11", cat:"燃油", q:"Biopor 的用途？", a:"加入燃油防微生物滋生", note:"同題：M11 #351", exam:true, code:"0050581" },
+  { id:"M11-80", mod:"M11", cat:"航電/儀表", q:"INS 加速度計的構造？", a:"試管中兩彈簧間懸吊的質塊", note:"同題：M11 #341", exam:true, code:"0051120", ansKey:"B", opts:[{"k":"A","t":"懸吊在空氣中"},{"k":"B","t":"懸吊在試管中兩個彈簧之間"},{"k":"C","t":"在機身的一個遠方安裝的質塊"}] },
+  { id:"M11-82", mod:"M11", cat:"燃油", q:"Biopor 的用途？", a:"加入燃油防微生物滋生", note:"同題：M11 #351", exam:true, code:"0050581", ansKey:"A", opts:[{"k":"A","t":"加入燃油箱，防止微生物滋生"},{"k":"B","t":"應用於燃油箱乾燥"},{"k":"C","t":"應用於潮濕和沖洗乾淨"}] },
   { id:"M11-85", mod:"M11", cat:"防火", q:"發動機機翼滅火瓶在 15°C 充氮壓力？", a:"600 psi" },
   { id:"M11-87", mod:"M11", cat:"氧氣", q:"哪種氣體接頭是「左旋螺牙」？", a:"氧氣（oxygen）" },
-  { id:"M11-88", mod:"M11", cat:"空調/氣動", q:"何者「不是」pneumatic controller 的功能？", a:"協助控制發動機", note:"同題：M11 #313", exam:true, code:"0051469" },
+  { id:"M11-88", mod:"M11", cat:"空調/氣動", q:"何者「不是」pneumatic controller 的功能？", a:"協助控制發動機", note:"同題：M11 #313", exam:true, code:"0051469", ansKey:"C", opts:[{"k":"A","t":"監測壓力及溫度"},{"k":"B","t":"記錄洩漏"},{"k":"C","t":"協助控制發動機"}] },
   { id:"M11-89", mod:"M11", cat:"飛操", q:"升降舵控制飛機哪個軸向？", a:"俯仰（pitch）" },
   { id:"M11-90", mod:"M11", cat:"航電/儀表", q:"CMC 在飛行結束何時停止記憶故障？", a:"發動機關機後" },
   { id:"M11-91", mod:"M11", cat:"防火", q:"貨艙/行李艙煙霧偵測器原理？", a:"光電池（photoelectric cell）", note:"同題：M11 #223" },
-  { id:"M11-92", mod:"M11", cat:"航電/儀表", q:"DME 提供什麼資訊？", a:"到助航點的距離", note:"同題：M11 #345", exam:true, code:"0022505" },
+  { id:"M11-92", mod:"M11", cat:"航電/儀表", q:"DME 提供什麼資訊？", a:"到助航點的距離", note:"同題：M11 #345", exam:true, code:"0022505", ansKey:"C", opts:[{"k":"A","t":"飛航角度"},{"k":"B","t":"與飛航路徑的偏移量"},{"k":"C","t":"助航點的距離"}] },
   { id:"M11-95", mod:"M11", cat:"氧氣", q:"14,000 呎客艙失壓時？", a:"氧氣面罩自動落下" },
-  { id:"M11-96", mod:"M11", cat:"航電/儀表", q:"磁通閥感測元件安裝後會？", a:"保持固定在飛機結構上", note:"同題：M11 #317", exam:true, code:"0051281" },
+  { id:"M11-96", mod:"M11", cat:"航電/儀表", q:"磁通閥感測元件安裝後會？", a:"保持固定在飛機結構上", note:"同題：M11 #317", exam:true, code:"0051281", ansKey:"C", opts:[{"k":"A","t":"在它穩定後會自行對準飛機的新航向"},{"k":"B","t":"在飛機轉彎會自行對準飛機的新航向"},{"k":"C","t":"保持在相同的位置安裝到飛機的結構上"}] },
   { id:"M11-97", mod:"M11", cat:"結構/管路", q:"機翼主要負載軸承構件？", a:"翼梁（spars）" },
   { id:"M11-98", mod:"M11", cat:"液壓", q:"移除加壓液壓油箱蓋之前必做？", a:"洩除氣壓" },
   { id:"M11-99", mod:"M11", cat:"起落架/煞車", q:"最小水漂地速公式？", a:"8.6 × √(胎壓 PSI)" },
   { id:"M11-100", mod:"M11", cat:"結構/管路", q:"亞克力窗保護紙殘膠用什麼移除？", a:"甲基化酒精（methylated spirits）" },
-  { id:"M11-104", mod:"M11", cat:"加壓", q:"落地後 squat switch 壓縮，外流閥（dump/outflow）在？", a:"打開（open）", note:"同題：M11 #332", exam:true, code:"0022481" },
-  { id:"M11-105", mod:"M11", cat:"加壓", q:"加壓系統裝消音器是為了減少？", a:"鼓風機/壓縮機噪音", note:"同題：M11 #298", exam:true, code:"0051520" },
+  { id:"M11-104", mod:"M11", cat:"加壓", q:"落地後 squat switch 壓縮，外流閥（dump/outflow）在？", a:"打開（open）", note:"同題：M11 #332", exam:true, code:"0022481", ansKey:"B", opts:[{"k":"A","t":"關閉"},{"k":"B","t":"打開"},{"k":"C","t":"調節"}] },
+  { id:"M11-105", mod:"M11", cat:"加壓", q:"加壓系統裝消音器是為了減少？", a:"鼓風機/壓縮機噪音", note:"同題：M11 #298", exam:true, code:"0051520", ansKey:"A", opts:[{"k":"A","t":"在系統中從鼓風機和/或壓縮機來的噪音"},{"k":"B","t":"從系統內高速氣流的噪音"},{"k":"C","t":"透過通風器而來的發動機噪音"}] },
   { id:"M11-106", mod:"M11", cat:"液壓", q:"液壓泵驅動軸剪切部分的作用？", a:"泵咬死時剪斷保護驅動端" },
   { id:"M11-107", mod:"M11", cat:"空調/氣動", q:"客艙通風空氣最低濕度？", a:"30%（0.3）" },
-  { id:"M11-109", mod:"M11", cat:"航電/儀表", q:"RVDT 將什麼轉換成電信號？", a:"角度位移（angular displacement）", note:"同題：M11 #318", exam:true, code:"0022659" },
+  { id:"M11-109", mod:"M11", cat:"航電/儀表", q:"RVDT 將什麼轉換成電信號？", a:"角度位移（angular displacement）", note:"同題：M11 #318", exam:true, code:"0022659", ansKey:"A", opts:[{"k":"A","t":"角度量信號"},{"k":"B","t":"可變信號"},{"k":"C","t":"直線信號"}] },
   { id:"M11-111", mod:"M11", cat:"燃油", q:"適航要求燃油箱膨脹空間佔容量？", a:"2%（0.02）" },
-  { id:"M11-112", mod:"M11", cat:"氣動/空速", q:"靜壓系統過量洩漏如何尋找漏點？", a:"有系統地隔離並逐段測試", note:"同題：M11 #336", exam:true, code:"0028631" },
-  { id:"M11-114", mod:"M11", cat:"液壓", q:"液壓保險（hydraulic fuse）的目的？", a:"管路破裂時限制液壓油流失", note:"同題：M11 #354", exam:true, code:"0050512" },
+  { id:"M11-112", mod:"M11", cat:"氣動/空速", q:"靜壓系統過量洩漏如何尋找漏點？", a:"有系統地隔離並逐段測試", note:"同題：M11 #336", exam:true, code:"0028631", ansKey:"B", opts:[{"k":"A","t":"...加壓系統，並增加洩漏檢測染料…"},{"k":"B","t":"...透過有系統的隔離和測試每個部分…"},{"k":"C","t":"...拆除，並由目視檢查每一段…"}] },
+  { id:"M11-114", mod:"M11", cat:"液壓", q:"液壓保險（hydraulic fuse）的目的？", a:"管路破裂時限制液壓油流失", note:"同題：M11 #354", exam:true, code:"0050512", ansKey:"B", opts:[{"k":"A","t":"是在頂起運作中為了防止緩慢變位而其中有幾個選擇的位置"},{"k":"B","t":"是當發生管路破裂時減少液體的流失"},{"k":"C","t":"當工作運轉完成及儲壓器己充灌液體後去釋放泵浦的負載"}] },
   { id:"M11-116", mod:"M11", cat:"飛操", q:"差動副翼（differential ailerons）動作特徵？", a:"向上副翼偏轉比向下大（抵抗逆偏航）", note:"同題：M11 #235" },
-  { id:"M11-117", mod:"M11", cat:"氣動/空速", q:"非加壓飛機靜壓系統允許的最大高度損失？", a:"每分鐘 100 呎", note:"同題：M11 #301", exam:true, code:"0051903" },
-  { id:"M11-118", mod:"M11", cat:"加壓", q:"什麼控制客艙壓力調節器運作？", a:"客艙高度（cabin altitude）", note:"同題：M11 #327", exam:true, code:"0051861" },
-  { id:"M11-119", mod:"M11", cat:"加壓", q:"向內洩壓閥（負壓洩壓閥）防止？", a:"過高負差壓", note:"同題：M11 #200, #300, #329", exam:true, code:"0051473" },
+  { id:"M11-117", mod:"M11", cat:"氣動/空速", q:"非加壓飛機靜壓系統允許的最大高度損失？", a:"每分鐘 100 呎", note:"同題：M11 #301", exam:true, code:"0051903", ansKey:"C", opts:[{"k":"A","t":"一分鐘50呎"},{"k":"B","t":"一分鐘200呎"},{"k":"C","t":"一分鐘100呎"}] },
+  { id:"M11-118", mod:"M11", cat:"加壓", q:"什麼控制客艙壓力調節器運作？", a:"客艙高度（cabin altitude）", note:"同題：M11 #327", exam:true, code:"0051861", ansKey:"A", opts:[{"k":"A","t":"客艙高度"},{"k":"B","t":"分氣壓力"},{"k":"C","t":"壓縮空氣的壓力"}] },
+  { id:"M11-119", mod:"M11", cat:"加壓", q:"向內洩壓閥（負壓洩壓閥）防止？", a:"過高負差壓", note:"同題：M11 #200, #300, #329", exam:true, code:"0051473", ansKey:"B", opts:[{"k":"A","t":"過高的內部壓力"},{"k":"B","t":"一個高的負差壓"},{"k":"C","t":"導致飛機爆炸的力量"}] },
   { id:"M11-120", mod:"M11", cat:"電力", q:"機身各部分如何保持同一電位？", a:"搭接（bonding）" },
-  { id:"M11-122", mod:"M11", cat:"加壓", q:"若客艙爬升率過大，應調整使外流閥？", a:"關快一點", note:"同題：M11 #328", exam:true, code:"0051876" },
-  { id:"M11-123", mod:"M11", cat:"加壓", q:"失去加壓源時，防突然失壓的機件？", a:"空氣輸送管單向閥（check valve）", note:"同題：M11 #311", exam:true, code:"0051880" },
+  { id:"M11-122", mod:"M11", cat:"加壓", q:"若客艙爬升率過大，應調整使外流閥？", a:"關快一點", note:"同題：M11 #328", exam:true, code:"0051876", ansKey:"B", opts:[{"k":"A","t":"外流閥關慢一點"},{"k":"B","t":"外流閥關快一點"},{"k":"C","t":"客艙壓縮機速度減低"}] },
+  { id:"M11-123", mod:"M11", cat:"加壓", q:"失去加壓源時，防突然失壓的機件？", a:"空氣輸送管單向閥（check valve）", note:"同題：M11 #311", exam:true, code:"0051880", ansKey:"C", opts:[{"k":"A","t":"火牆開斷閥"},{"k":"B","t":"客艙壓力外流閥"},{"k":"C","t":"空氣輸送管的單向閥"}] },
   { id:"M11-124", mod:"M11", cat:"緊急/客艙", q:"安全帶應用什麼清潔？", a:"低鹼肥皂的溫水", note:"同題：M11 #148" },
   { id:"M11-125", mod:"M11", cat:"防火", q:"如何偵測內建滅火系統熱釋放？", a:"紅色塑膠片（指示片）破裂" },
   { id:"M11-128", mod:"M11", cat:"防火", q:"如何確認滅火器已被使用？", a:"秤重（weighted）" },
@@ -1064,58 +1131,58 @@ const CARDS = [
   { id:"M11-138", mod:"M11", cat:"防火", q:"廁所垃圾桶滅火器與指示？", a:"Freon 滅火器＋黑球（black ball）指示" },
   { id:"M11-139", mod:"M11", cat:"結構/管路", q:"飛機螺桿通常製造為第幾精度配合？", a:"第三精度（Class 3）" },
   { id:"M11-140", mod:"M11", cat:"緊急/客艙", q:"空服員安全帶通常是幾點式？", a:"4 點式" },
-  { id:"M11-141", mod:"M11", cat:"加壓", q:"飛機在 40,000 ft 飛行時，加壓系統確保客艙高度？", a:"低於 10,000 ft", note:"同題：M11 #308", exam:true, code:"0051522" },
-  { id:"M11-143", mod:"M11", cat:"航電/儀表", q:"哪兩個導航頻率是成對的？", a:"下滑道（GS）與左右定位台（LOC）", note:"同題：M11 #340", exam:true, code:"0051230" },
-  { id:"M11-146", mod:"M11", cat:"加壓", q:"客艙加壓度通常由什麼調節？", a:"外流閥（outflow valve）", note:"同題：M11 #323", exam:true, code:"0022476" },
+  { id:"M11-141", mod:"M11", cat:"加壓", q:"飛機在 40,000 ft 飛行時，加壓系統確保客艙高度？", a:"低於 10,000 ft", note:"同題：M11 #308", exam:true, code:"0051522", ansKey:"C", opts:[{"k":"A","t":"客艙內維持在海平面壓力"},{"k":"B","t":"客艙壓力逐漸增加到操作高度"},{"k":"C","t":"低於10,000英尺高度之客艙壓力"}] },
+  { id:"M11-143", mod:"M11", cat:"航電/儀表", q:"哪兩個導航頻率是成對的？", a:"下滑道（GS）與左右定位台（LOC）", note:"同題：M11 #340", exam:true, code:"0051230", ansKey:"A", opts:[{"k":"A","t":"下滑道和左右定位台"},{"k":"B","t":"左右定位台和航管雷達"},{"k":"C","t":"航管雷達和下滑道"}] },
+  { id:"M11-146", mod:"M11", cat:"加壓", q:"客艙加壓度通常由什麼調節？", a:"外流閥（outflow valve）", note:"同題：M11 #323", exam:true, code:"0022476", ansKey:"A", opts:[{"k":"A","t":"由外流閥門來調節"},{"k":"B","t":"由混合閥門控制需求"},{"k":"C","t":"由發動機分氣源(出口)調節閥控制"}] },
   { id:"M11-151", mod:"M11", cat:"飛操", q:"襟翼的目的？", a:"增加升力" },
   { id:"M11-152", mod:"M11", cat:"航電/儀表", q:"飛行中出現多次但落地後不顯示報告的故障？", a:"間歇性故障（intermittent fault）" },
-  { id:"M11-153", mod:"M11", cat:"液壓", q:"液壓油箱加壓最主要目的？", a:"防止液壓泵穴蝕（cavitation）", note:"同題：M11 #355", exam:true, code:"0022568" },
-  { id:"M11-155", mod:"M11", cat:"防除冰", q:"加熱式防冰系統通常何時操作？", a:"遇到或預期結冰時", note:"同題：M11 #356", exam:true, code:"0022589" },
-  { id:"M11-156", mod:"M11", cat:"加壓", q:"向內洩壓閥彈簧受力時的預設位置？", a:"關閉（closed）", note:"同題：M11 #331", exam:true, code:"0051467" },
+  { id:"M11-153", mod:"M11", cat:"液壓", q:"液壓油箱加壓最主要目的？", a:"防止液壓泵穴蝕（cavitation）", note:"同題：M11 #355", exam:true, code:"0022568", ansKey:"B", opts:[{"k":"A","t":"防止在高高度時油箱毀壞"},{"k":"B","t":"防止液壓泵穴蝕(cavitation)"},{"k":"C","t":"防止液壓油起泡沫"}] },
+  { id:"M11-155", mod:"M11", cat:"防除冰", q:"加熱式防冰系統通常何時操作？", a:"遇到或預期結冰時", note:"同題：M11 #356", exam:true, code:"0022589", ansKey:"C", opts:[{"k":"A","t":"在飛行中持續操作"},{"k":"B","t":"當結冰移除時是對稱循環週期"},{"k":"C","t":"任何時刻當結冰或預期會結冰時"}] },
+  { id:"M11-156", mod:"M11", cat:"加壓", q:"向內洩壓閥彈簧受力時的預設位置？", a:"關閉（closed）", note:"同題：M11 #331", exam:true, code:"0051467", ansKey:"A", opts:[{"k":"A","t":"關閉"},{"k":"B","t":"關閉及打開"},{"k":"C","t":"打開"}] },
   { id:"M11-157", mod:"M11", cat:"電力", q:"發電系統微差保護（differential protection）原理？", a:"檢測電源與負載之間的電流差異" },
   { id:"M11-160", mod:"M11", cat:"結構/管路", q:"鎂金屬腐蝕移除可使用？", a:"硬的豬鬃刷" },
-  { id:"M11-163", mod:"M11", cat:"航電/儀表", q:"磁通檢測器（flux detector）元件以什麼指示方向？", a:"相對於磁北（magnetic north）", note:"同題：M11 #316", exam:true, code:"0051315" },
-  { id:"M11-164", mod:"M11", cat:"電力", q:"在機上對低初始電壓電瓶充電可能發生？", a:"可能以過高充電率充電", note:"同題：M11 #348", exam:true, code:"0050789" },
+  { id:"M11-163", mod:"M11", cat:"航電/儀表", q:"磁通檢測器（flux detector）元件以什麼指示方向？", a:"相對於磁北（magnetic north）", note:"同題：M11 #316", exam:true, code:"0051315", ansKey:"A", opts:[{"k":"A","t":"給予相關的磁北指示方向"},{"k":"B","t":"在飛機的航向改變後,改變它的位置"},{"k":"C","t":"用飛機的航向改變指向"}] },
+  { id:"M11-164", mod:"M11", cat:"電力", q:"在機上對低初始電壓電瓶充電可能發生？", a:"可能以過高充電率充電", note:"同題：M11 #348", exam:true, code:"0050789", ansKey:"C", opts:[{"k":"A","t":"充電可能會充得慢，如果電瓶初始電壓低"},{"k":"B","t":"會以比較穩定的充電率來充電，因為發電機的電壓保持衡定"},{"k":"C","t":"可能以過高充電率來充電，如果電瓶初始電壓低"}] },
   { id:"M11-165", mod:"M11", cat:"加壓", q:"安全閥（safety valve）何時洩壓？", a:"比排出閥（outflow valve）壓差高時" },
   { id:"M11-167", mod:"M11", cat:"結構/管路", q:"清洗髒的亞克力面板溫水最高溫度？", a:"104°F（40°C）" },
   { id:"M11-170", mod:"M11", cat:"空調/氣動", q:"空調機（ACM）中積水器（water trap）位置？", a:"渦輪入口處" },
-  { id:"M11-171", mod:"M11", cat:"航電/儀表", q:"國際 VHF 緊急通訊頻率？", a:"121.5 MHz", note:"同題：M11 #196, #303", exam:true, code:"0051500" },
+  { id:"M11-171", mod:"M11", cat:"航電/儀表", q:"國際 VHF 緊急通訊頻率？", a:"121.5 MHz", note:"同題：M11 #196, #303", exam:true, code:"0051500", ansKey:"B", opts:[{"k":"A","t":"… 131.55 Mhz"},{"k":"B","t":"… 121.5 Mhz"},{"k":"C","t":"… 118.00 Mhz"}] },
   { id:"M11-172", mod:"M11", cat:"氣動/空速", q:"臨界馬赫數（critical Mach）定義？", a:"機上某處氣流達 1 馬赫時的自由流馬赫數" },
   { id:"M11-173", mod:"M11", cat:"氧氣", q:"航空用氧氣與醫用/工業氧氣重大差異？", a:"航空用氧氣非常乾燥" },
-  { id:"M11-174", mod:"M11", cat:"電力", q:"load shedding 的主要功能？", a:"關閉大負載設備，防止剩餘發電機過載", note:"同題：M11 #347", exam:true, code:"0028674" },
-  { id:"M11-179", mod:"M11", cat:"加壓", q:"允許正常最大壓差控制失效，是因裝有？", a:"安全洩壓閥（safety relief valve）", note:"三連重複：M11 #179, #312, #330", exam:true, code:"0051466" },
-  { id:"M11-181", mod:"M11", cat:"航電/儀表", q:"定向陀螺（DG）每 15 分鐘檢查？", a:"漂移（drift）", note:"同題：M11 #343", exam:true, code:"0051288" },
-  { id:"M11-186", mod:"M11", cat:"加壓", q:"加壓飛機的起落架艙是否加壓？", a:"不加壓（unpressurised）", note:"同題：M11 #297", exam:true, code:"0051652" },
-  { id:"M11-187", mod:"M11", cat:"燃油", q:"Fuel tank boost pump 的主要功能？", a:"使燃油正向流向發動機", note:"同題：M11 #304", exam:true, code:"0051882" },
+  { id:"M11-174", mod:"M11", cat:"電力", q:"load shedding 的主要功能？", a:"關閉大負載設備，防止剩餘發電機過載", note:"同題：M11 #347", exam:true, code:"0028674", ansKey:"B", opts:[{"k":"A","t":"關閉任一個發電機，以防止其餘發電機過載"},{"k":"B","t":"關閉大電力負載的電器設備，以防止其餘發電機過載"},{"k":"C","t":"可關掉所有的電器設備，以防止其餘發電機過載"}] },
+  { id:"M11-179", mod:"M11", cat:"加壓", q:"允許正常最大壓差控制失效，是因裝有？", a:"安全洩壓閥（safety relief valve）", note:"三連重複：M11 #179, #312, #330", exam:true, code:"0051466", ansKey:"C", opts:[{"k":"A","t":"卻水器"},{"k":"B","t":"機場高度選擇器"},{"k":"C","t":"安全洩壓閥"}] },
+  { id:"M11-181", mod:"M11", cat:"航電/儀表", q:"定向陀螺（DG）每 15 分鐘檢查？", a:"漂移（drift）", note:"同題：M11 #343", exam:true, code:"0051288", ansKey:"B", opts:[{"k":"A","t":"傾倒"},{"k":"B","t":"漂移"},{"k":"C","t":"直立"}] },
+  { id:"M11-186", mod:"M11", cat:"加壓", q:"加壓飛機的起落架艙是否加壓？", a:"不加壓（unpressurised）", note:"同題：M11 #297", exam:true, code:"0051652", ansKey:"A", opts:[{"k":"A","t":"是不加壓的"},{"k":"B","t":"可加壓或不加壓的"},{"k":"C","t":"是加壓的"}] },
+  { id:"M11-187", mod:"M11", cat:"燃油", q:"Fuel tank boost pump 的主要功能？", a:"使燃油正向流向發動機", note:"同題：M11 #304", exam:true, code:"0051882", ansKey:"C", opts:[{"k":"A","t":"…調動燃油"},{"k":"B","t":"…投棄燃油"},{"k":"C","t":"…使燃油能正向流向發動機"}] },
   { id:"M11-188", mod:"M11", cat:"空調/氣動", q:"正常情況氣動系統壓力由何者調到 45 PSI？", a:"PRSOV / PRV（調節關斷閥/調節瓣）" },
   { id:"M11-189", mod:"M11", cat:"空調/氣動", q:"蒸氣循環冷卻如何從空氣移除熱？", a:"讓冷媒由液體變蒸氣（蒸發吸熱）" },
-  { id:"M11-190", mod:"M11", cat:"航電/儀表", q:"AFCS 從哪些地面基地台接收輸入？", a:"VOR, ILS", note:"同題：M11 #339", exam:true, code:"0051076" },
+  { id:"M11-190", mod:"M11", cat:"航電/儀表", q:"AFCS 從哪些地面基地台接收輸入？", a:"VOR, ILS", note:"同題：M11 #339", exam:true, code:"0051076", ansKey:"A", opts:[{"k":"A","t":"VOR, ILS"},{"k":"B","t":"RA, ADF, ILS"},{"k":"C","t":"DME, ILS, ADF"}] },
   { id:"M11-192", mod:"M11", cat:"起落架/煞車", q:"輪胎規格 32 × 10.75 − 14 中的 10.75 指？", a:"斷面寬（section width）" },
   { id:"M11-193", mod:"M11", cat:"起落架/煞車", q:"安裝輪胎到輪轂時，紅點應對準？", a:"閥門組件（valve stem）" },
-  { id:"M11-195", mod:"M11", cat:"航電/儀表", q:"只傳輸 4 位數字識別碼的 ATC 模式？", a:"Mode A", note:"同題：M11 #321", exam:true, code:"0028478" },
-  { id:"M11-199", mod:"M11", cat:"航電/儀表", q:"何時磁羅盤要執行 swing 校正？", a:"更換磁通閥後", note:"同題：M11 #337", exam:true, code:"0028627" },
-  { id:"M11-201", mod:"M11", cat:"空調/氣動", q:"氟利昂系統膨脹閥的功用？", a:"降低「液體」冷凍劑的壓力", note:"同題：M11 #314", exam:true, code:"0051877" },
+  { id:"M11-195", mod:"M11", cat:"航電/儀表", q:"只傳輸 4 位數字識別碼的 ATC 模式？", a:"Mode A", note:"同題：M11 #321", exam:true, code:"0028478", ansKey:"A", opts:[{"k":"A","t":"模式A"},{"k":"B","t":"模式C"},{"k":"C","t":"安裝了TCAS的模式S"}] },
+  { id:"M11-199", mod:"M11", cat:"航電/儀表", q:"何時磁羅盤要執行 swing 校正？", a:"更換磁通閥後", note:"同題：M11 #337", exam:true, code:"0028627", ansKey:"C", opts:[{"k":"A","t":"在每日檢查後"},{"k":"B","t":"在羅盤有動過後"},{"k":"C","t":"在更換磁通閥後"}] },
+  { id:"M11-201", mod:"M11", cat:"空調/氣動", q:"氟利昂系統膨脹閥的功用？", a:"降低「液體」冷凍劑的壓力", note:"同題：M11 #314", exam:true, code:"0051877", ansKey:"C", opts:[{"k":"A","t":"降低氣體冷凍劑的壓力"},{"k":"B","t":"增加液體冷凍劑的壓力"},{"k":"C","t":"降低液體冷凍劑的壓力"}] },
   { id:"M11-203", mod:"M11", cat:"起落架/煞車", q:"防滑系統（antiskid）「不包含」的功能？", a:"空中煞車（in-flight brake）" },
-  { id:"M11-204", mod:"M11", cat:"空調/氣動", q:"如何確認蒸氣循環冷卻系統已填充適量氟利昂？", a:"玻璃視窗內無氣泡", note:"三連重複：M11 #204, #219, #309", exam:true, code:"0051864" },
+  { id:"M11-204", mod:"M11", cat:"空調/氣動", q:"如何確認蒸氣循環冷卻系統已填充適量氟利昂？", a:"玻璃視窗內無氣泡", note:"三連重複：M11 #204, #219, #309", exam:true, code:"0051864", ansKey:"A", opts:[{"k":"A","t":"玻璃視窗內無氣泡"},{"k":"B","t":"壓縮機負荷升高及轉速降低"},{"k":"C","t":"玻璃視窗內出現氣泡"}] },
   { id:"M11-205", mod:"M11", cat:"液壓", q:"液壓組件作動緩慢的常見原因？", a:"致動組件內漏" },
   { id:"M11-206", mod:"M11", cat:"燃油", q:"電容式燃油量探針本質上是？", a:"以燃油與空氣當「電介質」的電容器" },
-  { id:"M11-208", mod:"M11", cat:"航電/儀表", q:"哪個頻率用於 VOR 導航？", a:"112.50 MHz", note:"同題：M11 #344", exam:true, code:"0028471" },
-  { id:"M11-209", mod:"M11", cat:"電力", q:"GCU 從哪裡得到電源？", a:"PMG（永久磁鐵發電機）", note:"同題：M11 #349", exam:true, code:"0022663" },
+  { id:"M11-208", mod:"M11", cat:"航電/儀表", q:"哪個頻率用於 VOR 導航？", a:"112.50 MHz", note:"同題：M11 #344", exam:true, code:"0028471", ansKey:"C", opts:[{"k":"A","t":"1.260兆赫"},{"k":"B","t":"104.50兆赫"},{"k":"C","t":"112.50兆赫"}] },
+  { id:"M11-209", mod:"M11", cat:"電力", q:"GCU 從哪裡得到電源？", a:"PMG（永久磁鐵發電機）", note:"同題：M11 #349", exam:true, code:"0022663", ansKey:"A", opts:[{"k":"A","t":"PMG(永久磁鐵發電機)"},{"k":"B","t":"電瓶"},{"k":"C","t":"RAT(衝壓空氣渦輪)"}] },
   { id:"M11-215", mod:"M11", cat:"飛操", q:"平衡副片（balance tab）的功能？", a:"自動操作以協助飛行員移動操縱面" },
   { id:"M11-217", mod:"M11", cat:"起落架/煞車", q:"防滑系統（antiskid）本質是？", a:"電控液壓系統" },
-  { id:"M11-218", mod:"M11", cat:"加壓", q:"防止客艙壓力小於大氣壓的元件？", a:"負壓釋放閥（negative pressure-relief valve）", note:"同題：M11 #305", exam:true, code:"0022478" },
+  { id:"M11-218", mod:"M11", cat:"加壓", q:"防止客艙壓力小於大氣壓的元件？", a:"負壓釋放閥（negative pressure-relief valve）", note:"同題：M11 #305", exam:true, code:"0022478", ansKey:"C", opts:[{"k":"A","t":"外流閥(outflow valve)"},{"k":"B","t":"安全閥"},{"k":"C","t":"負壓釋放閥"}] },
   { id:"M11-220", mod:"M11", cat:"空調/氣動", q:"地面啟動冷氣前須確認窗戶/艙門打開的原因？", a:"避免艙內囤積壓力" },
   { id:"M11-221", mod:"M11", cat:"防火", q:"滅火系統故障釋放由缺少什麼指示？", a:"機身側邊的紅色小圓片" },
   { id:"M11-222", mod:"M11", cat:"氧氣", q:"執行氧氣系統維護時最重要的禁忌？", a:"不可使用油膏及滑油" },
-  { id:"M11-227", mod:"M11", cat:"氣動/空速", q:"加壓客艙巡航時儀表靜壓管在艙內脫開，結果？", a:"高度表與空速表讀數都偏低", note:"同題：M11 #334", exam:true, code:"0051900" },
+  { id:"M11-227", mod:"M11", cat:"氣動/空速", q:"加壓客艙巡航時儀表靜壓管在艙內脫開，結果？", a:"高度表與空速表讀數都偏低", note:"同題：M11 #334", exam:true, code:"0051900", ansKey:"A", opts:[{"k":"A","t":"高度錶及空速錶讀數都偏低"},{"k":"B","t":"高度錶及空速錶讀數都偏高"},{"k":"C","t":"高度錶讀數偏低,空速錶讀數偏高"}] },
   { id:"M11-230", mod:"M11", cat:"空調/氣動", q:"何者沒使用到氣動系統（pneumatic）？", a:"探頭加溫（probe heat）" },
   { id:"M11-233", mod:"M11", cat:"防火", q:"滅火瓶上的 squib（爆炸包）功能？", a:"釋放滅火劑" },
-  { id:"M11-238", mod:"M11", cat:"氣動/空速", q:"商業飛機「不使用」哪種空速？", a:"當量空速（EAS）", note:"同題：M11 #315", exam:true, code:"0028646" },
+  { id:"M11-238", mod:"M11", cat:"氣動/空速", q:"商業飛機「不使用」哪種空速？", a:"當量空速（EAS）", note:"同題：M11 #315", exam:true, code:"0028646", ansKey:"B", opts:[{"k":"A","t":"指示空速"},{"k":"B","t":"當量空速"},{"k":"C","t":"校正空速"}] },
   { id:"M11-244", mod:"M11", cat:"飛操", q:"方向舵 Q 限制（行程限制器）作用？", a:"隨空速增加而限制方向舵行程" },
   { id:"M11-245", mod:"M11", cat:"氣動/空速", q:"同日同時，哪個高度的音速最大？", a:"海平面（溫度最高）" },
   { id:"M11-247", mod:"M11", cat:"航電/儀表", q:"FMS 導航資料庫多久更新一次？", a:"每 28 天" },
-  { id:"M11-249", mod:"M11", cat:"液壓", q:"如何從液壓系統除去空氣？", a:"循環操作各液壓元件數次", note:"同題：M11 #353", exam:true, code:"0022581" },
-  { id:"M11-251", mod:"M11", cat:"航電/儀表", q:"無線電高度表軌跡高度（Track altitude）始於？", a:"2,500 ft 無線電高度", note:"同題：M11 #335", exam:true, code:"0051258" },
+  { id:"M11-249", mod:"M11", cat:"液壓", q:"如何從液壓系統除去空氣？", a:"循環操作各液壓元件數次", note:"同題：M11 #353", exam:true, code:"0022581", ansKey:"B", opts:[{"k":"A","t":"從自動放氣閥"},{"k":"B","t":"循環操作不同的液壓元件"},{"k":"C","t":"藉允許系統保持不操作幾小時"}] },
+  { id:"M11-251", mod:"M11", cat:"航電/儀表", q:"無線電高度表軌跡高度（Track altitude）始於？", a:"2,500 ft 無線電高度", note:"同題：M11 #335", exam:true, code:"0051258", ansKey:"B", opts:[{"k":"A","t":"1,000英尺無線電高度"},{"k":"B","t":"2,500英尺無線電高度"},{"k":"C","t":"10,000英尺無線電高度"}] },
   { id:"M11-258", mod:"M11", cat:"燃油", q:"Fuel tank vent system 的功能？", a:"加油時平衡油箱空氣壓力" },
   { id:"M11-261", mod:"M11", cat:"燃油", q:"交輸閥（crossfeed valve）通常裝有？", a:"兩個 28V DC 馬達" },
   { id:"M11-263", mod:"M11", cat:"加壓", q:"飛行超過多少高度必須使用機艙加壓系統？", a:"8,000 呎以上" },
@@ -1126,78 +1193,78 @@ const CARDS = [
   { id:"M11-276", mod:"M11", cat:"液壓", q:"煞車系統的液壓保險（hydraulic fuse）裝在？", a:"brake servo valve 與 brake 之間" },
   { id:"M11-279", mod:"M11", cat:"防除冰", q:"電加溫風擋維持正常溫度的感測元件？", a:"熱電阻（thermistors）" },
   { id:"M11-284", mod:"M11", cat:"空調/氣動", q:"氣壓系統人工關斷功能受控於？", a:"防火手柄" },
-  { id:"M11-286", mod:"M11", cat:"航電/儀表", q:"磁通閥（flux valve）用來計算？", a:"磁航向（magnetic heading）", note:"同題：M11 #342", exam:true, code:"0028469" },
+  { id:"M11-286", mod:"M11", cat:"航電/儀表", q:"磁通閥（flux valve）用來計算？", a:"磁航向（magnetic heading）", note:"同題：M11 #342", exam:true, code:"0028469", ansKey:"C", opts:[{"k":"A","t":"漂移"},{"k":"B","t":"軌跡"},{"k":"C","t":"磁航向"}] },
   { id:"M11-289", mod:"M11", cat:"結構/管路", q:"展弦比 8 可能代表？", a:"翼展 64 ft、平均弦長 8 ft" },
-  { id:"M11-290", mod:"M11", cat:"加壓", q:"飛機最高飛行高度受什麼限制？", a:"客艙所能承受的最大壓差", note:"同題：M11 #299", exam:true, code:"0022477" },
+  { id:"M11-290", mod:"M11", cat:"加壓", q:"飛機最高飛行高度受什麼限制？", a:"客艙所能承受的最大壓差", note:"同題：M11 #299", exam:true, code:"0022477", ansKey:"A", opts:[{"k":"A","t":"受最大客艙差壓限制"},{"k":"B","t":"可由飛機型別資料獲得"},{"k":"C","t":"標示在Outflow閥門上"}] },
 
   // ---- 民航局官方公告例題（M5 PDF & M11A ODT 補全）----
-  { id:"M5-EX-6", mod:"M5", cat:"類比數位", q:"DAC 可產生 256 種不同輸出電壓，其解析度為？", a:"8 位元（2^8 = 256）", exam:true, code:"0020796" },
-  { id:"M5-EX-7", mod:"M5", cat:"類比數位", q:"10 位元 DAC 可產生多少種輸出電壓準位？", a:"1024 種（2^10 = 1024）", exam:true, code:"0020793" },
-  { id:"M5-EX-12", mod:"M5", cat:"進制", q:"使用 0–9 與 A–F 表示資料的數字系統？", a:"十六進位（hexadecimal）", exam:true, code:"0020846" },
-  { id:"M5-EX-13", mod:"M5", cat:"航電顯示", q:"數位顯示器相較類比指示器的優勢？", a:"資訊依重要程度過濾並以彩色顯示", exam:true, code:"0027094" },
-  { id:"M5-EX-15", mod:"M5", cat:"進制", q:"二進位 1110 等於十進位？", a:"14（8+4+2）", exam:true, code:"0020805" },
-  { id:"M5-EX-16", mod:"M5", cat:"EMI/ESD", q:"人體靜電最高可建立多少伏特？", a:"幾千伏特（several thousand volts）", exam:true, code:"0027139" },
-  { id:"M5-EX-19", mod:"M5", cat:"航電顯示", q:"具有三套符號產生器的 EFIS，第三套的用途？", a:"故障時備援（Standby in case of failure）", exam:true, code:"0020869" },
-  { id:"M5-EX-20", mod:"M5", cat:"邏輯閘", q:"OR 閘兩輸入皆反向且輸出也反向，等同？", a:"AND 閘（迪摩根定律）", exam:true, code:"0027189" },
-  { id:"M5-EX-22", mod:"M5", cat:"光纖", q:"光纖系統中個別光束的名稱？", a:"模態（mode）", exam:true, code:"0027272" },
-  { id:"M5-EX-23", mod:"M5", cat:"光纖", q:"將光信號轉成電信號的裝置？", a:"光接收器（optical receiver）", exam:true, code:"0027277" },
-  { id:"M5-EX-24", mod:"M5", cat:"光纖", q:"光纖中之光波屬於何種光譜範圍？", a:"紅外光波段（infrared）", exam:true, code:"0020872" },
-  { id:"M5-EX-26", mod:"M5", cat:"航電顯示", q:"次要航向資訊由何裝置獲得？", a:"陀螺儀（the gyro）", exam:true, code:"0020875" },
-  { id:"M5-EX-27", mod:"M5", cat:"類比數位", q:"R-2R 階梯型 DAC 的主要優點？", a:"避免使用大量不同數值的電阻", exam:true, code:"0020877" },
-  { id:"M5-EX-28", mod:"M5", cat:"光纖", q:"一般光纖訊號的典型衰減量？", a:"每公里少於 2 dB", exam:true, code:"0020879" },
-  { id:"M5-EX-30", mod:"M5", cat:"EMI/ESD", q:"ESD 靜電環（wrist strap）的完整電阻值？", a:"1 MΩ", exam:true, code:"0021075" },
-  { id:"M5-EX-32", mod:"M5", cat:"邏輯閘", q:"(A AND B) XOR C 由 111→000 的 8 個輸出？", a:"0 1 1 1 1 0 0 0", note:"C=1 時除非 AB=11 否則為 1；C=0 時只有 AB=11 為 1", exam:true, code:"0027413" },
-  { id:"M5-EX-33", mod:"M5", cat:"記憶體", q:"PROM 如何儲存二進制資訊？", a:"由短促電流脈衝燒斷/開啟通路", exam:true, code:"0027481" },
-  { id:"M5-EX-34", mod:"M5", cat:"光纖", q:"正常使用的光纖電纜類型？", a:"step index、graded index multimode、single mode（1,2,3 全對）", exam:true, code:"0027566" },
-  { id:"M5-EX-35", mod:"M5", cat:"光纖", q:"光纖的優點之一（公告例題版）？", a:"能量基準對維修人員無害", exam:true, code:"0027574" },
-  { id:"M5-EX-36", mod:"M5", cat:"航電顯示", q:"摩斯電碼用來確認 NDB 的什麼？", a:"名稱（Name）", exam:true, code:"0021183" },
-  { id:"M5-EX-39", mod:"M5", cat:"法規文件", q:"DO-178 是什麼文件？", a:"RTCA 機載系統軟體安全文件", exam:true, code:"0027677" },
-  { id:"M5-EX-40", mod:"M5", cat:"進制", q:"二進位 10110 的十進位？", a:"22（16+4+2）", exam:true, code:"0021184" },
-  { id:"M5-EX-41", mod:"M5", cat:"航電顯示", q:"大型商用機 EFIS 有幾個顯示器？", a:"取決於系統配置", exam:true, code:"0027088" },
-  { id:"M5-EX-42", mod:"M5", cat:"航電顯示", q:"駕駛艙內 EIS 顯示器的特點？", a:"可依執行任務切換顯示內容", exam:true, code:"0027095" },
-  { id:"M5-EX-43", mod:"M5", cat:"航電顯示", q:"Basic T 的含義？", a:"傳統駕駛艙將空速、ADI、HSI、高度表排成 T 型", exam:true, code:"0027138" },
-  { id:"M5-EX-45", mod:"M5", cat:"邏輯閘", q:"類比邏輯 1 是？", a:"接通電路，Q = 1", exam:true, code:"0048434" },
-  { id:"M5-EX-46", mod:"M5", cat:"航電顯示", q:"EICAS 哪一級警報需要立即注意？", a:"Level A", exam:true, code:"0048669" },
-  { id:"M5-EX-47", mod:"M5", cat:"進制", q:"任何數字系統的基數（base）總是以什麼表示？", a:"十進位數字（decimal numbers）", exam:true, code:"0066320" },
-  { id:"M5-EX-48", mod:"M5", cat:"電腦架構", q:"飛機通常有五類電腦，是依什麼分類？", a:"任務或應用（task or application）", exam:true, code:"0066357" },
-  { id:"M5-EX-49", mod:"M5", cat:"類比數位", q:"將數位電腦介面至類比世界的電路稱為？", a:"DAC 與 ADC", exam:true, code:"0066365" },
-  { id:"M5-EX-50", mod:"M5", cat:"ARINC", q:"B777 使用的較快半雙工資料匯流排格式？", a:"ARINC 629", exam:true, code:"0066418" },
-  { id:"M5-EX-51", mod:"M5", cat:"ARINC", q:"下列哪種匯流排採用單向傳輸？", a:"ARINC 429", exam:true, code:"0066422" },
-  { id:"M5-EX-52", mod:"M5", cat:"光纖", q:"光纖電纜的組成結構？", a:"二氧化矽玻璃芯 ＋ 折射率較低的外殼（cladding）", exam:true, code:"0066707" },
-  { id:"M5-EX-53", mod:"M5", cat:"光纖", q:"目前大多數應用採用哪種光纖？", a:"多模漸變折射率光纖（multimode graded-index）", exam:true, code:"0066712" },
-  { id:"M5-EX-54", mod:"M5", cat:"光纖", q:"光纖結構與材料取決於操作條件與？", a:"預期用途（intended application）", exam:true, code:"0066713" },
-  { id:"M5-EX-55", mod:"M5", cat:"航電顯示", q:"EFIS 相較傳統儀表的主要優勢？", a:"只顯示當下相關的數據", exam:true, code:"0027086" },
-  { id:"M5-EX-56", mod:"M5", cat:"電腦架構", q:"電腦系統中 DMA（直接記憶體存取）的特點？", a:"短時間傳輸大量資料而不用經過 CPU", exam:true, code:"0027512" },
-  { id:"M5-EX-57", mod:"M5", cat:"邏輯閘", q:"公告例題圖（E1/E2 + NOT 接 S/R）為哪種正反器？", a:"D 型正反器（D-Flip Flop）", exam:true, code:"0027440" },
-  { id:"M5-EX-59", mod:"M5", cat:"電腦架構", q:"高速 CPU 連接串列裝置時用來控制通訊的是？", a:"UART", exam:true, code:"0027510" },
-  { id:"M5-EX-60", mod:"M5", cat:"法規文件", q:"需要機載系統軟體安全級別詳細定義時應查哪份文件？", a:"DO-178（已由民航局公告例題證實！）", note:"修正舊 Excel #153 誤標 DO-254", exam:true, code:"0027679" },
-  { id:"M5-EX-61", mod:"M5", cat:"航電顯示", q:"LCD 液晶顯示器是靠什麼驅動？", a:"交流電壓（AC voltage）", exam:true, code:"0021147" },
-  { id:"M5-EX-63", mod:"M5", cat:"類比數位", q:"R-2R 階梯 DAC 使用的電阻特徵？", a:"兩個不同數值之電阻（R 與 2R）", exam:true, code:"0021004" },
-  { id:"M5-EX-64", mod:"M5", cat:"類比數位", q:"什麼是類比資料（analog data）？", a:"(1)D/A 轉出之可變信號 ＋ (3)連續出現連續變化信號", note:"修正舊 Excel #157 誤選 (1)&(4)", exam:true, code:"0027381" },
-  { id:"M5-EX-66", mod:"M5", cat:"電腦架構", q:"UART（通用異步收發器）的功用？", a:"非同步操作下做並聯與串聯資料轉換", exam:true, code:"0027247" },
-  { id:"M5-EX-67", mod:"M5", cat:"進制", q:"BCD 編碼的最小格式？", a:"4 位元（four bits）", exam:true, code:"0048399" },
-  { id:"M5-EX-68", mod:"M5", cat:"電腦架構", q:"何者「不是」微處理器的功能？", a:"對 CPU 其他部分進行指令編碼", exam:true, code:"0027501" },
-  { id:"M5-EX-69", mod:"M5", cat:"航電顯示", q:"CRT 中 iron mask（蔭罩）的用途？", a:"從陰極對齊電子束", exam:true, code:"0027602" },
-  { id:"M5-EX-71", mod:"M5", cat:"類比數位", q:"A/D 轉換器的通換率（throughput rate）？", a:"單位時間內完整編碼的數位字元數", exam:true, code:"0048443" },
-  { id:"M5-EX-72", mod:"M5", cat:"進制", q:"11011 / 771 / 139 何者無法以八進位表示？", a:"139（八進位不含 8 與 9）", exam:true, code:"0020840" },
-  { id:"M5-EX-73", mod:"M5", cat:"電腦架構", q:"DMA 允許某些子系統做什麼？", a:"獨立於微處理器直接存取系統記憶體", exam:true, code:"0027250" },
-  { id:"M5-EX-74", mod:"M5", cat:"邏輯閘", q:"公告例題 DTL 電路圖（三二極體＋電晶體）為何種閘？", a:"NOR gate in DTL", exam:true, code:"0027424" },
-  { id:"M5-EX-75", mod:"M5", cat:"空調/氣動", q:"原理圖 HPSOV 完全打開的條件？", a:"(1)PRI mode (2)bleed switch in (4)HP/IP ≤ setpoint", exam:true, code:"0027457" },
-  { id:"M5-EX-76", mod:"M5", cat:"航電顯示", q:"EFIS 系統提供哪些資訊？", a:"(1)導航資訊 ＋ (4)飛航資料", exam:true, code:"0027320" },
-  { id:"M5-EX-77", mod:"M5", cat:"光纖", q:"有關光纖光線的正確敘述？", a:"總是看不見，且可能損害眼睛", exam:true, code:"0027274" },
-  { id:"M5-EX-79", mod:"M5", cat:"多工/解碼", q:"3 條輸入線的解碼器最多有幾條獨立輸出線？", a:"8 條（2^3）", exam:true, code:"0027531" },
-  { id:"M5-EX-80", mod:"M5", cat:"光纖", q:"單模光纖的主要優點？", a:"更快的資料傳輸率", exam:true, code:"0020888" },
-  { id:"M5-EX-81", mod:"M5", cat:"儀表", q:"頻譜分析儀顯示哪兩個量的關係？", a:"振幅與頻率（amplitude vs frequency）", exam:true, code:"0020845" },
-  { id:"M5-EX-82", mod:"M5", cat:"邏輯閘", q:"三角形加輸出小圓圈的邏輯符號？", a:"NOT 閘（反閘）", exam:true, code:"0027187" },
-  { id:"M5-EX-83", mod:"M5", cat:"進制", q:"十六進位 F86 轉為二進位？", a:"1111 1000 0110", exam:true, code:"0048406" },
-  { id:"M5-EX-84", mod:"M5", cat:"多工/解碼", q:"n 條輸入線解碼器的最多獨立輸出線數？", a:"2 的 n 次方（2^n）", exam:true, code:"0027530" },
-  { id:"M5-EX-85", mod:"M5", cat:"EMI/ESD", q:"儲存 ESD 組件的預防措施？", a:"遠離高能量電磁波來源", exam:true, code:"0027650" },
-  { id:"M5-EX-87", mod:"M5", cat:"電腦架構", q:"能保留並監測來自其他系統資訊的電腦類型？", a:"儲存/監控電腦（storage/monitor computer）", exam:true, code:"0027236" },
-  { id:"M11-19", mod:"M11", cat:"結構/管路", q:"應力表皮金屬翼下表面桁條的修補或修接通常？", a:"容許，但比上表面對張力強度更敏感", exam:true, code:"0051969" },
-  { id:"M11-135", mod:"M11", cat:"空調/氣動", q:"當一個區域供氣管過熱時會怎樣？", a:"首先關閉微調空氣壓力調節閥（trim air PRV）", note:"民航局公告例題以此為準；舊Excel #280另有矛盾版本", exam:true, code:"0052153" },
-  { id:"M11-277", mod:"M11", cat:"航電/儀表", q:"VOR 或 LOC 模式期間，飛機偏差角（crab angle）顯示為？", a:"航路方向（course arrow）與飛機航向的差異", exam:true, code:"0051193" },
-  { id:"M11-102", mod:"M11", cat:"加壓", q:"客艙壓力控制器選 8000 ft（未超最大壓差），則？", a:"巡航時維持 8000 ft 客艙壓力", exam:true, code:"0051513" },
-  { id:"M11-292", mod:"M11", cat:"加壓", q:"通風與加壓空氣釋放到大氣是由什麼組合控制？", a:"壓力控制器與排放閥（discharge valve）組合", exam:true, code:"0051496" },
+  { id:"M5-EX-6", mod:"M5", cat:"類比數位", q:"DAC 可產生 256 種不同輸出電壓，其解析度為？", a:"8 位元（2^8 = 256）", exam:true, code:"0020796", ansKey:"A", opts:[{"k":"A","t":"8 位元"},{"k":"B","t":"64 位元"},{"k":"C","t":"128 位元"}] },
+  { id:"M5-EX-7", mod:"M5", cat:"類比數位", q:"10 位元 DAC 可產生多少種輸出電壓準位？", a:"1024 種（2^10 = 1024）", exam:true, code:"0020793", ansKey:"C", opts:[{"k":"A","t":"10 種不同之輸出電壓準位"},{"k":"B","t":"100 種不同之輸出電壓準位"},{"k":"C","t":"1024 種不同之輸出電壓準位"}] },
+  { id:"M5-EX-12", mod:"M5", cat:"進制", q:"使用 0–9 與 A–F 表示資料的數字系統？", a:"十六進位（hexadecimal）", exam:true, code:"0020846", ansKey:"B", opts:[{"k":"A","t":"alpha numeric"},{"k":"B","t":"hexadecimal"},{"k":"C","t":"octal"}] },
+  { id:"M5-EX-13", mod:"M5", cat:"航電顯示", q:"數位顯示器相較類比指示器的優勢？", a:"資訊依重要程度過濾並以彩色顯示", exam:true, code:"0027094", ansKey:"B", opts:[{"k":"A","t":"數位顯示器提供的資訊率較多"},{"k":"B","t":"數位顯示的資訊，是依重要程度來過濾，依彩色來顯示"},{"k":"C","t":"數位顯示器有更好的亮度"}] },
+  { id:"M5-EX-15", mod:"M5", cat:"進制", q:"二進位 1110 等於十進位？", a:"14（8+4+2）", exam:true, code:"0020805", ansKey:"B", opts:[{"k":"A","t":"13"},{"k":"B","t":"14"},{"k":"C","t":"15"}] },
+  { id:"M5-EX-16", mod:"M5", cat:"EMI/ESD", q:"人體靜電最高可建立多少伏特？", a:"幾千伏特（several thousand volts）", exam:true, code:"0027139", ansKey:"D", opts:[{"k":"A","t":"幾微伏特（several mini-volts）"},{"k":"B","t":"幾伏特（several volts）"},{"k":"D","t":"幾千伏特（several thousand volts）"}] },
+  { id:"M5-EX-19", mod:"M5", cat:"航電顯示", q:"具有三套符號產生器的 EFIS，第三套的用途？", a:"故障時備援（Standby in case of failure）", exam:true, code:"0020869", ansKey:"B", opts:[{"k":"A","t":"與駕駛員的符號產生器進行比較"},{"k":"B","t":"失效時的備用（Standby in case of failure）"},{"k":"C","t":"提供輸出給 ECAM"}] },
+  { id:"M5-EX-20", mod:"M5", cat:"邏輯閘", q:"OR 閘兩輸入皆反向且輸出也反向，等同？", a:"AND 閘（迪摩根定律）", exam:true, code:"0027189", ansKey:"C", opts:[{"k":"A","t":"NAND"},{"k":"B","t":"NOR"},{"k":"C","t":"AND"}] },
+  { id:"M5-EX-22", mod:"M5", cat:"光纖", q:"光纖系統中個別光束的名稱？", a:"模態（mode）", exam:true, code:"0027272", ansKey:"A", opts:[{"k":"A","t":"模態（mode）"},{"k":"B","t":"折射率（index）"},{"k":"C","t":"頻帶（band）"}] },
+  { id:"M5-EX-23", mod:"M5", cat:"光纖", q:"將光信號轉成電信號的裝置？", a:"光接收器（optical receiver）", exam:true, code:"0027277", ansKey:"B", opts:[{"k":"A","t":"光發射器"},{"k":"B","t":"光接收器"},{"k":"C","t":"電發射器"}] },
+  { id:"M5-EX-24", mod:"M5", cat:"光纖", q:"光纖中之光波屬於何種光譜範圍？", a:"紅外光波段（infrared）", exam:true, code:"0020872", ansKey:"A", opts:[{"k":"A","t":"紅外光波段"},{"k":"B","t":"紫外光波段"},{"k":"C","t":"可見光波段"}] },
+  { id:"M5-EX-26", mod:"M5", cat:"航電顯示", q:"次要航向資訊由何裝置獲得？", a:"陀螺儀（the gyro）", exam:true, code:"0020875", ansKey:"A", opts:[{"k":"A","t":"陀螺儀"},{"k":"B","t":"羅盤"},{"k":"C","t":"動靜壓系統"}] },
+  { id:"M5-EX-27", mod:"M5", cat:"類比數位", q:"R-2R 階梯型 DAC 的主要優點？", a:"避免使用大量不同數值的電阻", exam:true, code:"0020877", ansKey:"C", opts:[{"k":"A","t":"整體使用較少之電阻"},{"k":"B","t":"使用較少量之類比開關"},{"k":"C","t":"避免使用大量不同數值之電阻"}] },
+  { id:"M5-EX-28", mod:"M5", cat:"光纖", q:"一般光纖訊號的典型衰減量？", a:"每公里少於 2 dB", exam:true, code:"0020879", ansKey:"A", opts:[{"k":"A","t":"每公里少於 2 dB"},{"k":"B","t":"每公里介於 2 dB 至 20 dB 之間"},{"k":"C","t":"每公里超過 20 dB"}] },
+  { id:"M5-EX-30", mod:"M5", cat:"EMI/ESD", q:"ESD 靜電環（wrist strap）的完整電阻值？", a:"1 MΩ", exam:true, code:"0021075", ansKey:"A", opts:[{"k":"A","t":"1 MΩ"},{"k":"B","t":"100 MΩ"},{"k":"C","t":"100 kΩ"}] },
+  { id:"M5-EX-32", mod:"M5", cat:"邏輯閘", q:"(A AND B) XOR C 由 111→000 的 8 個輸出？", a:"0 1 1 1 1 0 0 0", note:"C=1 時除非 AB=11 否則為 1；C=0 時只有 AB=11 為 1", exam:true, code:"0027413", ansKey:"D", opts:[{"k":"A","t":"1 0 0 0 0 0 0 0"},{"k":"B","t":"1 1 0 0 0 0 1 1"},{"k":"D","t":"0 1 1 1 1 0 0 0"}] },
+  { id:"M5-EX-33", mod:"M5", cat:"記憶體", q:"PROM 如何儲存二進制資訊？", a:"由短促電流脈衝燒斷/開啟通路", exam:true, code:"0027481", ansKey:"C", opts:[{"k":"A","t":"將鐵磁材料磁化"},{"k":"B","t":"在聚碳酸酯層的頂部製造一系列微小的坑洞"},{"k":"C","t":"由短暫電流脈衝熔斷開啟路徑"}] },
+  { id:"M5-EX-34", mod:"M5", cat:"光纖", q:"正常使用的光纖電纜類型？", a:"step index、graded index multimode、single mode（1,2,3 全對）", exam:true, code:"0027566", ansKey:"D", opts:[{"k":"A","t":"只有 (1) 和 (2)"},{"k":"B","t":"只有 (1) 和 (3)"},{"k":"D","t":"(1)、(2) 和 (3)"}] },
+  { id:"M5-EX-35", mod:"M5", cat:"光纖", q:"光纖的優點之一（公告例題版）？", a:"能量基準對維修人員無害", exam:true, code:"0027574", ansKey:"C", opts:[{"k":"A","t":"終端不需要特殊的照顧"},{"k":"B","t":"很容易安裝在飛機上"},{"k":"C","t":"能量基準對維修人員是無害的"}] },
+  { id:"M5-EX-36", mod:"M5", cat:"航電顯示", q:"摩斯電碼用來確認 NDB 的什麼？", a:"名稱（Name）", exam:true, code:"0021183", ansKey:"B", opts:[{"k":"A","t":"頻率"},{"k":"B","t":"名稱"},{"k":"C","t":"方位"}] },
+  { id:"M5-EX-39", mod:"M5", cat:"法規文件", q:"DO-178 是什麼文件？", a:"RTCA 機載系統軟體安全文件", exam:true, code:"0027677", ansKey:"B", opts:[{"k":"A","t":"這是一個 RTCA 文件，用於處理運輸通信和系統工程解決方案"},{"k":"B","t":"這是一個 RTCA 文件，用於處理機載系統軟體的安全"},{"k":"C","t":"這是一個 EUROCAE 文件，用於處理運輸通信和系統工程解決方案"}] },
+  { id:"M5-EX-40", mod:"M5", cat:"進制", q:"二進位 10110 的十進位？", a:"22（16+4+2）", exam:true, code:"0021184", ansKey:"B", opts:[{"k":"A","t":"21"},{"k":"B","t":"22"},{"k":"C","t":"23"}] },
+  { id:"M5-EX-41", mod:"M5", cat:"航電顯示", q:"大型商用機 EFIS 有幾個顯示器？", a:"取決於系統配置", exam:true, code:"0027088", ansKey:"D", opts:[{"k":"A","t":"只有 4 個"},{"k":"B","t":"只有 6 個"},{"k":"D","t":"這取決於系統的配置"}] },
+  { id:"M5-EX-42", mod:"M5", cat:"航電顯示", q:"駕駛艙內 EIS 顯示器的特點？", a:"可依執行任務切換顯示內容", exam:true, code:"0027095", ansKey:"D", opts:[{"k":"A","t":"可以同時管理不同的工作"},{"k":"B","t":"總是相同的，所以它們可以互相比較"},{"k":"D","t":"可以依工作的執行來切換"}] },
+  { id:"M5-EX-43", mod:"M5", cat:"航電顯示", q:"Basic T 的含義？", a:"傳統駕駛艙將空速、ADI、HSI、高度表排成 T 型", exam:true, code:"0027138", ansKey:"D", opts:[{"k":"A","t":"在玻璃駕駛艙中，所有 6 個顯示器的排列像一個 T"},{"k":"B","t":"在玻璃駕駛艙中，EFIS 和 ECAM 顯示被安排得像 T 型式"},{"k":"D","t":"在傳統駕駛艙，空速表、ADI、HSI 和高度表排列成 T 型式"}] },
+  { id:"M5-EX-45", mod:"M5", cat:"邏輯閘", q:"類比邏輯 1 是？", a:"接通電路，Q = 1", exam:true, code:"0048434", ansKey:"B", opts:[{"k":"A","t":"接通開關，Q = 0 的邏輯"},{"k":"B","t":"接通電路，Q = 1 的邏輯"},{"k":"C","t":"電路開路"}] },
+  { id:"M5-EX-46", mod:"M5", cat:"航電顯示", q:"EICAS 哪一級警報需要立即注意？", a:"Level A", exam:true, code:"0048669", ansKey:"A", opts:[{"k":"A","t":"Level A"},{"k":"B","t":"Level B"},{"k":"C","t":"Level C"}] },
+  { id:"M5-EX-47", mod:"M5", cat:"進制", q:"任何數字系統的基數（base）總是以什麼表示？", a:"十進位數字（decimal numbers）", exam:true, code:"0066320", ansKey:"A", opts:[{"k":"A","t":"十進位數（decimal numbers）"},{"k":"B","t":"符號數字（symbols numbers）"},{"k":"C","t":"數值（numerical values）"}] },
+  { id:"M5-EX-48", mod:"M5", cat:"電腦架構", q:"飛機通常有五類電腦，是依什麼分類？", a:"任務或應用（task or application）", exam:true, code:"0066357", ansKey:"A", opts:[{"k":"A","t":"任務或應用（task or application）"},{"k":"B","t":"數位或類比（digital or analogue）"},{"k":"C","t":"直流或交流（direct-current or alternate-current）"}] },
+  { id:"M5-EX-49", mod:"M5", cat:"類比數位", q:"將數位電腦介面至類比世界的電路稱為？", a:"DAC 與 ADC", exam:true, code:"0066365", ansKey:"A", opts:[{"k":"A","t":"DAC 和 ADC"},{"k":"B","t":"CPU"},{"k":"C","t":"數位匯流排（digital bus）"}] },
+  { id:"M5-EX-50", mod:"M5", cat:"ARINC", q:"B777 使用的較快半雙工資料匯流排格式？", a:"ARINC 629", exam:true, code:"0066418", ansKey:"A", opts:[{"k":"A","t":"ARINC 629"},{"k":"B","t":"ARINC 429"},{"k":"C","t":"MIL-STD-1553B"}] },
+  { id:"M5-EX-51", mod:"M5", cat:"ARINC", q:"下列哪種匯流排採用單向傳輸？", a:"ARINC 429", exam:true, code:"0066422", ansKey:"A", opts:[{"k":"A","t":"ARINC 429"},{"k":"B","t":"ARINC 629"},{"k":"C","t":"MIL-STD-1553"}] },
+  { id:"M5-EX-52", mod:"M5", cat:"光纖", q:"光纖電纜的組成結構？", a:"二氧化矽玻璃芯 ＋ 折射率較低的外殼（cladding）", exam:true, code:"0066707", ansKey:"C", opts:[{"k":"A","t":"塑膠纖芯搭配高折射率包層"},{"k":"B","t":"二氧化矽玻璃纖芯搭配高折射率包層"},{"k":"C","t":"二氧化矽玻璃纖芯搭配低折射率包層"}] },
+  { id:"M5-EX-53", mod:"M5", cat:"光纖", q:"目前大多數應用採用哪種光纖？", a:"多模漸變折射率光纖（multimode graded-index）", exam:true, code:"0066712", ansKey:"B", opts:[{"k":"A","t":"多模態突變折射率光纖（Multimode step-index fibres）"},{"k":"B","t":"多模態漸變折射率光纖（multimode graded-index fibres）"},{"k":"C","t":"單模態漸變折射率光纖（single mode graded-index fibres）"}] },
+  { id:"M5-EX-54", mod:"M5", cat:"光纖", q:"光纖結構與材料取決於操作條件與？", a:"預期用途（intended application）", exam:true, code:"0066713", ansKey:"A", opts:[{"k":"A","t":"預期應用（intended application）"},{"k":"B","t":"擴展應用（extended application）"},{"k":"C","t":"非預期應用（out of tended application）"}] },
+  { id:"M5-EX-55", mod:"M5", cat:"航電顯示", q:"EFIS 相較傳統儀表的主要優勢？", a:"只顯示當下相關的數據", exam:true, code:"0027086", ansKey:"C", opts:[{"k":"A","t":"EFIS 系統顯示值更準確"},{"k":"B","t":"EFIS 系統比較便宜"},{"k":"C","t":"EFIS 系統只顯示相關（當下需要）的數據"}] },
+  { id:"M5-EX-56", mod:"M5", cat:"電腦架構", q:"電腦系統中 DMA（直接記憶體存取）的特點？", a:"短時間傳輸大量資料而不用經過 CPU", exam:true, code:"0027512", ansKey:"A", opts:[{"k":"A","t":"DMA 在很短的時間內傳輸大量的數據而不用到 CPU"},{"k":"B","t":"DMA 與外來的記憶體溝通以建立通信規則"},{"k":"C","t":"DMA 從直接記憶體運作，轉譯平行和串列形式之間的數據"}] },
+  { id:"M5-EX-57", mod:"M5", cat:"邏輯閘", q:"公告例題圖（E1/E2 + NOT 接 S/R）為哪種正反器？", a:"D 型正反器（D-Flip Flop）", exam:true, code:"0027440", ansKey:"A", opts:[{"k":"A","t":"D 型正反器（D-Flip Flop）"},{"k":"B","t":"T 型正反器（T-Flip Flop）"},{"k":"C","t":"SR 型正反器（SR-Flip Flop）"}] },
+  { id:"M5-EX-59", mod:"M5", cat:"電腦架構", q:"高速 CPU 連接串列裝置時用來控制通訊的是？", a:"UART", exam:true, code:"0027510", ansKey:"C", opts:[{"k":"A","t":"ALU"},{"k":"B","t":"PIA"},{"k":"C","t":"UART"}] },
+  { id:"M5-EX-60", mod:"M5", cat:"法規文件", q:"需要機載系統軟體安全級別詳細定義時應查哪份文件？", a:"DO-178（已由民航局公告例題證實！）", note:"修正舊 Excel #153 誤標 DO-254", exam:true, code:"0027679", ansKey:"C", opts:[{"k":"A","t":"DO-328"},{"k":"B","t":"DO-254"},{"k":"C","t":"DO-178"}] },
+  { id:"M5-EX-61", mod:"M5", cat:"航電顯示", q:"LCD 液晶顯示器是靠什麼驅動？", a:"交流電壓（AC voltage）", exam:true, code:"0021147", ansKey:"A", opts:[{"k":"A","t":"交流電壓（AC voltage）"},{"k":"B","t":"變電流直流電壓（Variable current DC voltage）"},{"k":"C","t":"定電流直流電壓（Fixed current DC voltage）"}] },
+  { id:"M5-EX-63", mod:"M5", cat:"類比數位", q:"R-2R 階梯 DAC 使用的電阻特徵？", a:"兩個不同數值之電阻（R 與 2R）", exam:true, code:"0021004", ansKey:"A", opts:[{"k":"A","t":"有兩個不同數值之電阻"},{"k":"B","t":"有兩個相同阻值之電阻"},{"k":"C","t":"很多不同阻值之電阻"}] },
+  { id:"M5-EX-64", mod:"M5", cat:"類比數位", q:"什麼是類比資料（analog data）？", a:"(1)D/A 轉出之可變信號 ＋ (3)連續出現連續變化信號", note:"修正舊 Excel #157 誤選 (1)&(4)", exam:true, code:"0027381", ansKey:"A", opts:[{"k":"A","t":"(1) 和 (3)"},{"k":"B","t":"(1) 和 (4)"},{"k":"C","t":"(2) 和 (3)"}] },
+  { id:"M5-EX-66", mod:"M5", cat:"電腦架構", q:"UART（通用異步收發器）的功用？", a:"非同步操作下做並聯與串聯資料轉換", exam:true, code:"0027247", ansKey:"C", opts:[{"k":"A","t":"它把 CPU 和 I/O 設備之間的通信同步"},{"k":"B","t":"它轉譯 CPU 和 I/O 設備之間的資料做同步運作"},{"k":"C","t":"它轉譯並聯和串聯形式之間的資料做異步動作"}] },
+  { id:"M5-EX-67", mod:"M5", cat:"進制", q:"BCD 編碼的最小格式？", a:"4 位元（four bits）", exam:true, code:"0048399", ansKey:"B", opts:[{"k":"A","t":"兩組 4 位元（2 lots of four）"},{"k":"B","t":"4 位元（four）"},{"k":"C","t":"多組 4 位元（lots of four）"}] },
+  { id:"M5-EX-68", mod:"M5", cat:"電腦架構", q:"何者「不是」微處理器的功能？", a:"對 CPU 其他部分進行指令編碼", exam:true, code:"0027501", ansKey:"B", opts:[{"k":"A","t":"從程序記憶體取指令"},{"k":"B","t":"對 CPU 的其他部分進行編碼的指令"},{"k":"C","t":"執行所需的操作"}] },
+  { id:"M5-EX-69", mod:"M5", cat:"航電顯示", q:"CRT 中 iron mask（蔭罩）的用途？", a:"從陰極對齊電子束", exam:true, code:"0027602", ansKey:"B", opts:[{"k":"A","t":"從陰極拉出電子束"},{"k":"B","t":"從陰極對齊電子束"},{"k":"C","t":"從陽極推出電子束"}] },
+  { id:"M5-EX-71", mod:"M5", cat:"類比數位", q:"A/D 轉換器的通換率（throughput rate）？", a:"單位時間內完整編碼的數位字元數", exam:true, code:"0048443", ansKey:"A", opts:[{"k":"A","t":"在指定的單位時間內數位字元完整編碼的數量"},{"k":"B","t":"在指定的單位時間內類比字元完整編碼的數量"},{"k":"C","t":"可變電阻器感測類比信號的速度"}] },
+  { id:"M5-EX-72", mod:"M5", cat:"進制", q:"11011 / 771 / 139 何者無法以八進位表示？", a:"139（八進位不含 8 與 9）", exam:true, code:"0020840", ansKey:"C", opts:[{"k":"A","t":"11011"},{"k":"B","t":"771"},{"k":"C","t":"139"}] },
+  { id:"M5-EX-73", mod:"M5", cat:"電腦架構", q:"DMA 允許某些子系統做什麼？", a:"獨立於微處理器直接存取系統記憶體", exam:true, code:"0027250", ansKey:"B", opts:[{"k":"A","t":"它轉譯異步操作的並行和串行形式之間的資料"},{"k":"B","t":"它允許某些子系統獨立存取微處理器的系統記憶體"},{"k":"C","t":"它使用微處理器系統記憶體來讀取資料"}] },
+  { id:"M5-EX-74", mod:"M5", cat:"邏輯閘", q:"公告例題 DTL 電路圖（三二極體＋電晶體）為何種閘？", a:"NOR gate in DTL", exam:true, code:"0027424", ansKey:"C", opts:[{"k":"A","t":"二極體邏輯技術的 AND gate"},{"k":"B","t":"二極體邏輯技術的 OR gate"},{"k":"C","t":"二極體電晶體邏輯技術的 NOR gate"}] },
+  { id:"M5-EX-75", mod:"M5", cat:"空調/氣動", q:"原理圖 HPSOV 完全打開的條件？", a:"(1)PRI mode (2)bleed switch in (4)HP/IP ≤ setpoint", exam:true, code:"0027457", ansKey:"C", opts:[{"k":"A","t":"只有 (1) 和 (3)"},{"k":"B","t":"只有 (1) 和 (4)"},{"k":"C","t":"只有 (1)、(2) 和 (4)"}] },
+  { id:"M5-EX-76", mod:"M5", cat:"航電顯示", q:"EFIS 系統提供哪些資訊？", a:"(1)導航資訊 ＋ (4)飛航資料", exam:true, code:"0027320", ansKey:"B", opts:[{"k":"A","t":"(1) 和 (3)"},{"k":"B","t":"(1) 和 (4)"},{"k":"C","t":"(2) 和 (3)"}] },
+  { id:"M5-EX-77", mod:"M5", cat:"光纖", q:"有關光纖光線的正確敘述？", a:"總是看不見，且可能損害眼睛", exam:true, code:"0027274", ansKey:"C", opts:[{"k":"A","t":"光纖光線都是看不見的，並不會傷害你的眼睛"},{"k":"B","t":"光纖光線都是可見的，並不會傷害你的眼睛"},{"k":"C","t":"光纖光線都是看不見的，可能損害你的眼睛"}] },
+  { id:"M5-EX-79", mod:"M5", cat:"多工/解碼", q:"3 條輸入線的解碼器最多有幾條獨立輸出線？", a:"8 條（2^3）", exam:true, code:"0027531", ansKey:"C", opts:[{"k":"A","t":"3"},{"k":"B","t":"6"},{"k":"C","t":"8"}] },
+  { id:"M5-EX-80", mod:"M5", cat:"光纖", q:"單模光纖的主要優點？", a:"更快的資料傳輸率", exam:true, code:"0020888", ansKey:"C", opts:[{"k":"A","t":"低成本"},{"k":"B","t":"較小之資料纜線"},{"k":"C","t":"更快之資料傳輸率"}] },
+  { id:"M5-EX-81", mod:"M5", cat:"儀表", q:"頻譜分析儀顯示哪兩個量的關係？", a:"振幅與頻率（amplitude vs frequency）", exam:true, code:"0020845", ansKey:"C", opts:[{"k":"A","t":"頻率與時間"},{"k":"B","t":"振幅與時間"},{"k":"C","t":"振幅與頻率"}] },
+  { id:"M5-EX-82", mod:"M5", cat:"邏輯閘", q:"三角形加輸出小圓圈的邏輯符號？", a:"NOT 閘（反閘）", exam:true, code:"0027187", ansKey:"A", opts:[{"k":"A","t":"NOT"},{"k":"B","t":"NOR"},{"k":"C","t":"NAND"}] },
+  { id:"M5-EX-83", mod:"M5", cat:"進制", q:"十六進位 F86 轉為二進位？", a:"1111 1000 0110", exam:true, code:"0048406", ansKey:"B", opts:[{"k":"A","t":"1000010000110"},{"k":"B","t":"111110000110"},{"k":"C","t":"100000000000"}] },
+  { id:"M5-EX-84", mod:"M5", cat:"多工/解碼", q:"n 條輸入線解碼器的最多獨立輸出線數？", a:"2 的 n 次方（2^n）", exam:true, code:"0027530", ansKey:"C", opts:[{"k":"A","t":"n"},{"k":"B","t":"2 倍的 n"},{"k":"C","t":"2 的 n 次方"}] },
+  { id:"M5-EX-85", mod:"M5", cat:"EMI/ESD", q:"儲存 ESD 組件的預防措施？", a:"遠離高能量電磁波來源", exam:true, code:"0027650", ansKey:"C", opts:[{"k":"A","t":"存放於遠離冷源，例如空調"},{"k":"B","t":"存放於遠離噪聲源，例如音響"},{"k":"C","t":"存放於遠離高能量電磁波來源"}] },
+  { id:"M5-EX-87", mod:"M5", cat:"電腦架構", q:"能保留並監測來自其他系統資訊的電腦類型？", a:"儲存/監控電腦（storage/monitor computer）", exam:true, code:"0027236", ansKey:"C", opts:[{"k":"A","t":"參考電腦"},{"k":"B","t":"資訊電腦"},{"k":"C","t":"儲存/監控電腦"}] },
+  { id:"M11-19", mod:"M11", cat:"結構/管路", q:"應力表皮金屬翼下表面桁條的修補或修接通常？", a:"容許，但比上表面對張力強度更敏感", exam:true, code:"0051969", ansKey:"C", opts:[{"k":"A","t":"不容許的"},{"k":"B","t":"容許的，但損傷部份在任何方向都不能超過6吋"},{"k":"C","t":"容許的，但比對於上表面類似的修補，張力強度的參考更為敏感"}] },
+  { id:"M11-135", mod:"M11", cat:"空調/氣動", q:"當一個區域供氣管過熱時會怎樣？", a:"首先關閉微調空氣壓力調節閥（trim air PRV）", note:"民航局公告例題以此為準；舊Excel #280另有矛盾版本", exam:true, code:"0052153", ansKey:"C", opts:[{"k":"A","t":"你必須人工關掉空調機"},{"k":"B","t":"只有過熱管路的微調空氣閥關閉"},{"k":"C","t":"首先關閉微調空氣壓力調節閥"}] },
+  { id:"M11-277", mod:"M11", cat:"航電/儀表", q:"VOR 或 LOC 模式期間，飛機偏差角（crab angle）顯示為？", a:"航路方向（course arrow）與飛機航向的差異", exam:true, code:"0051193", ansKey:"A", opts:[{"k":"A","t":"航路方向和飛機航向之間的差異"},{"k":"B","t":"選定航向及飛機航向之間的差異"},{"k":"C","t":"所選航路計數器"}] },
+  { id:"M11-102", mod:"M11", cat:"加壓", q:"客艙壓力控制器選 8000 ft（未超最大壓差），則？", a:"巡航時維持 8000 ft 客艙壓力", exam:true, code:"0051513", ansKey:"C", opts:[{"k":"A","t":"從海平面上在所有飛機高度,客艙狀況將維持在8000英尺"},{"k":"B","t":"海平面客艙將維持到飛機8000英尺的飛機高度為止"},{"k":"C","t":"8000英尺客艙將被維持在飛機巡航時"}] },
+  { id:"M11-292", mod:"M11", cat:"加壓", q:"通風與加壓空氣釋放到大氣是由什麼組合控制？", a:"壓力控制器與排放閥（discharge valve）組合", exam:true, code:"0051496", ansKey:"B", opts:[{"k":"A","t":"壓力控制器和洩放閥的組合"},{"k":"B","t":"壓力控制器和排放閥的組合"},{"k":"C","t":"排放閥和向內洩壓閥的組合"}] },
 
   // ---- CAA20200907v3.xlsx 補齊的唯一 M5 & M11A 題（已去重）----
   { id:"M5-V3-27548", mod:"M5", cat:"多工/解碼", q:"選擇數個類比或數位輸入中一個信號，並轉發至單一輸出的裝置？", a:"多工器（Multiplexer）", code:"0027548" },
@@ -3378,7 +3445,8 @@ let state = {
   shuffled: false,
   deck: [],
   idx: 0,
-  revealed: false
+  revealed: false,
+  picked: null
 };
 
 function loadState() {
@@ -3429,6 +3497,7 @@ function rebuildDeck(keepShuffle = true) {
   state.deck = list;
   if (state.idx >= list.length) state.idx = 0;
   state.revealed = false;
+  state.picked = null;
   renderPractice();
 }
 
@@ -3484,6 +3553,54 @@ function renderPractice() {
   document.getElementById("cardBadges").innerHTML = badges.join("");
   document.getElementById("cardCounter").textContent = `${state.idx + 1} / ${state.deck.length}`;
   document.getElementById("cardQ").textContent = card.q;
+
+  const mcqListEl = document.getElementById("mcqList");
+  const mcqFbEl = document.getElementById("mcqFeedback");
+  if (Array.isArray(card.opts) && card.opts.length > 0) {
+    mcqListEl.innerHTML = "";
+    card.opts.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mcq-opt";
+      if (state.revealed || state.picked !== null) {
+        if (opt.k === card.ansKey) btn.classList.add("is-correct");
+        else if (opt.k === state.picked) btn.classList.add("is-wrong");
+        else btn.classList.add("is-dim");
+      }
+      const keySpan = document.createElement("span");
+      keySpan.className = "mcq-key";
+      keySpan.textContent = opt.k;
+      const txtSpan = document.createElement("span");
+      txtSpan.textContent = opt.t;
+      btn.appendChild(keySpan);
+      btn.appendChild(txtSpan);
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (state.picked !== null) return;
+        state.picked = opt.k;
+        state.revealed = true;
+        renderPractice();
+      });
+      mcqListEl.appendChild(btn);
+    });
+    mcqListEl.classList.remove("hidden");
+    if (state.picked !== null) {
+      const ok = state.picked === card.ansKey;
+      mcqFbEl.textContent = ok ? `✅ 答對！正解：${card.ansKey}` : `❌ 你選了 ${state.picked}，正解是 ${card.ansKey}（建議丟進紅盒）`;
+      mcqFbEl.className = "mcq-feedback " + (ok ? "ok" : "err");
+      mcqFbEl.classList.remove("hidden");
+    } else if (state.revealed && card.ansKey) {
+      mcqFbEl.textContent = `正解：${card.ansKey}`;
+      mcqFbEl.className = "mcq-feedback ok";
+      mcqFbEl.classList.remove("hidden");
+    } else {
+      mcqFbEl.classList.add("hidden");
+    }
+  } else {
+    mcqListEl.classList.add("hidden");
+    mcqListEl.innerHTML = "";
+    mcqFbEl.classList.add("hidden");
+  }
   document.getElementById("cardA").textContent = card.a;
 
   const noteEl = document.getElementById("cardNote");
@@ -3531,6 +3648,7 @@ function grade(status) {
     }
   }
   state.revealed = false;
+  state.picked = null;
   renderPractice();
   renderBrowse();
 }
@@ -3539,6 +3657,7 @@ function step(delta) {
   if (!state.deck.length) return;
   state.idx = (state.idx + delta + state.deck.length) % state.deck.length;
   state.revealed = false;
+  state.picked = null;
   renderPractice();
 }
 
@@ -3587,7 +3706,7 @@ function renderBrowse() {
       <td><span class="badge ${c.mod === "M5" ? "m5" : "m11"}">${escHtml(c.id)}</span>${tag}</td>
       <td>${escHtml(c.cat)}</td>
       <td>${escHtml(c.q)}</td>
-      <td style="font-weight:700;color:var(--accent);">${escHtml(c.a)}${c.note ? `<div style="font-size:12px;color:var(--muted);font-weight:400;white-space:pre-line;margin-top:4px;">${escHtml(c.note)}</div>` : ""}</td>
+      <td style="font-weight:700;color:var(--accent);">${c.ansKey ? `(${escHtml(c.ansKey)}) ` : ""}${escHtml(c.a)}${Array.isArray(c.opts) && c.opts.length ? `<div style="font-size:12px;color:var(--muted);font-weight:400;margin-top:4px;">${c.opts.map(o => `${escHtml(o.k)}: ${escHtml(o.t)}`).join(" / ")}</div>` : ""}${c.note ? `<div style="font-size:12px;color:var(--muted);font-weight:400;white-space:pre-line;margin-top:4px;">${escHtml(c.note)}</div>` : ""}</td>
       <td>${st}</td>
     </tr>`;
   }).join("");
