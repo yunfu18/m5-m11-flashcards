@@ -698,6 +698,12 @@
 
   <!-- RULES TAB -->
   <section id="tab-rules" class="hidden">
+    <div class="filter-group" id="ruleFilters" style="margin-bottom:14px;">
+      <button class="active" data-rfilter="ALL">全部速記卡（16）</button>
+      <button data-rfilter="CAA">CAA 規則卡（8）</button>
+      <button data-rfilter="P66-M5">Part-66 M5（4）</button>
+      <button data-rfilter="P66-M11">Part-66 M11（4）</button>
+    </div>
     <div class="rule-grid" id="rulesContainer"></div>
   </section>
 
@@ -842,6 +848,90 @@ const RULES = [
       <tr><td>MS20426 鉚釘邊距 / 逃生燈間距</td><td><b>2.5D</b> / <b>40 吋</b></td></tr>
       <tr><td>亞克力面板清洗水溫上限</td><td><b>104°F</b></td></tr>
       <tr><td>飛機噴漆理想溫濕度</td><td><b>15–25°C, &lt;75%</b></td></tr>
+    </table>`
+  },
+  {
+    mod: "P66-M5", title: "9. Part-66 M5｜EFIS・EADI・EHSI・ECAM・Classic T",
+    html: `<ul>
+      <li><b>Classic T 配置</b>：左 <b>空速 (ASI)</b> / 中 <b>姿態 (ADI)</b> / 右 <b>高度 (ALT)</b> / 下 <b>航向 (HSI)</b></li>
+      <li><b>EADI 移動跑道</b>：進場 <b>200 ft</b> 出現；若向下移動＝飛機正在爬升，應 <b>Fly Down</b></li>
+      <li><b>下滑道指標（G/S）</b>：指標在中心 <b>下方</b> → 飛機在下滑道 <b>上方</b>（指標代表波束中心）</li>
+      <li><b>EHSI 顯示模式</b>：VOR、Map、Plan、Weather Radar；<b>ECAM</b> 顯示發動機參數與系統頁</li>
+      <li><b>故障旗標（Flags）</b>：<b>收起（不可見）＝有效</b>；紅色出現＝故障</li>
+    </ul>`
+  },
+  {
+    mod: "P66-M5", title: "10. Part-66 M5｜電腦架構・DMA・UART・CADC",
+    html: `<table>
+      <tr><th>元件／縮寫</th><th>核心功能</th></tr>
+      <tr><td><b>DMA</b></td><td>不經 CPU 直接存取系統記憶體，<b>高速傳輸大量資料</b></td></tr>
+      <tr><td><b>UART</b></td><td>並聯 ↔ 串聯 <b>非同步（Asynchronous）</b> 資料轉換</td></tr>
+      <tr><td><b>ALU</b></td><td>執行算術、邏輯與移位運算（<b>不負責 I/O</b>）</td></tr>
+      <tr><td><b>CADC</b></td><td>由 <b>馬赫數＋總大氣溫度（TAT）</b> 推導出真空速（TAS）</td></tr>
+      <tr><td><b>PROM / FMS</b></td><td>PROM 以短脈衝電流熔斷燒錄；FMS 資料庫每 <b>28 天</b> 更新</td></tr>
+    </table>`
+  },
+  {
+    mod: "P66-M5", title: "11. Part-66 M5｜邏輯閘・R-2R DAC・ADC・七節顯示器",
+    html: `<ul>
+      <li><b>邏輯閘口訣</b>：AND 全 1 出 1｜OR 有 1 出 1｜NAND 全 1 出 0｜NOR 全 0 出 1｜XOR 相異出 1</li>
+      <li><b>R-2R 階梯型 DAC</b>：只需 <b>2 種</b> 不同阻值電阻（避免大量不同電阻值）</li>
+      <li><b>DAC 解析度</b>：<code>n</code> 位元 = <code>2^n</code> 準位（8 bit = <b>256</b>；10 bit = <b>1024</b>）</li>
+      <li><b>雙極性 ADC</b>：最高有效位元（<b>MSB = 1</b>）代表 <b>負輸入電壓</b></li>
+      <li><b>七節顯示器</b>：<code>a, b, c, d, g</code> 亮＝數字 <b>3</b>；標準 TTL 邏輯閘 fan-out = <b>10</b></li>
+    </ul>`
+  },
+  {
+    mod: "P66-M5", title: "12. Part-66 M5｜DO-178 軟體等級・HIRF・搭接與安全",
+    html: `<table>
+      <tr><th>項目</th><th>Part-66 重點數值／規範</th></tr>
+      <tr><td><b>DO-178 / ED-12</b></td><td>Level A 災難（失事）／B 危險／C 重大／D 輕微（安全裕度略降）／E 無影響</td></tr>
+      <tr><td><b>HIRF 機體搭接電阻</b></td><td>機體搭接 <b>&lt; 50 mΩ</b>；&gt;50V 電氣組件搭接 <b>≤ 1 Ω</b></td></tr>
+      <tr><td><b>陽極氧化面搭接</b></td><td>須 <b>局部去除氧化膜</b> 以確保良好導電接觸</td></tr>
+      <tr><td><b>防接地迴路</b></td><td>電纜屏蔽層 <b>僅一端接地</b>；天線電纜與一般線束分開配置</td></tr>
+      <tr><td><b>光纖 / CRT 安全</b></td><td>光纖光屬紅外線 <b>不可見、會傷眼</b>；CRT 內部最高可達 <b>40,000 V</b></td></tr>
+    </table>`
+  },
+  {
+    mod: "P66-M11", title: "13. Part-66 M11｜空氣動力・配平片・差動副翼",
+    html: `<ul>
+      <li><b>亞音速加速</b>：攻角減小 → 壓力中心（CP）<b>向後移動</b></li>
+      <li><b>斜震波下游</b>：緊接在斜震波下游的氣流速度 <b>永遠比上游慢</b></li>
+      <li><b>前緣縫翼（Slot）</b>：引導氣流 <b>重新激勵邊界層</b>（延緩失速）</li>
+      <li><b>配平片（Trim Tab）</b>：左偏航 → 方向舵配平片向 <b>左</b>；左翼低 → 左副翼配平片向 <b>上</b></li>
+      <li><b>差動副翼</b>：上偏副翼角度 <b>大於</b> 下偏（減少不利偏航 Adverse Yaw）</li>
+    </ul>`
+  },
+  {
+    mod: "P66-M11", title: "14. Part-66 M11｜機體結構・應力・線控與擾流板",
+    html: `<ul>
+      <li><b>機翼受力</b>：彎曲力與剪力由 <b>主翼樑（Main Spars）</b> 主要承受</li>
+      <li><b>四種基本應力</b>：拉伸（Tension）、壓縮（Compression）、剪力（Shear）、扭轉（Torsion）</li>
+      <li><b>全線控（FBW）</b>：機翼根部彎曲力矩靠 <b>副翼對稱作動</b> 減小</li>
+      <li><b>擾流板（Spoilers）</b>：不對稱作動配合 <b>副翼（滾轉）</b>；對稱作動＝減速／接地卸載</li>
+      <li><b>壓克力窗熱膨脹</b>：膨脹係數比周圍金屬結構 <b>較大</b>，必須預留伸縮空間</li>
+    </ul>`
+  },
+  {
+    mod: "P66-M11", title: "15. Part-66 M11｜電力・並聯發電機・Load Shedding",
+    html: `<table>
+      <tr><th>系統／元件</th><th>核心重點</th></tr>
+      <tr><td><b>AC 發電機並聯</b></td><td>維持相同 <b>電壓</b>，防止發電機間出現大 <b>循環電流</b></td></tr>
+      <tr><td><b>GCU 電源</b></td><td>來自 <b>PMG（永久磁鐵發電機）</b></td></tr>
+      <tr><td><b>Load Shedding</b></td><td>切斷 <b>大負載用電設備</b>，防止剩餘發電機過載</td></tr>
+      <tr><td><b>在機電瓶充電</b></td><td>初始電壓過低時，可能以 <b>過高充電率</b> 充電</td></tr>
+      <tr><td><b>航行燈／暴風雨燈</b></td><td>防撞燈＋航行燈定義飛機輪廓／方向；暴風雨燈用螢光燈減少閃光干擾</td></tr>
+    </table>`
+  },
+  {
+    mod: "P66-M11", title: "16. Part-66 M11｜導航・通訊・感測器與燃油常數",
+    html: `<table>
+      <tr><th>項目</th><th>必背重點</th></tr>
+      <tr><td><b>ILS 配對頻率</b></td><td><b>Glideslope（下滑道）↔ Localizer（左右定位台）</b></td></tr>
+      <tr><td><b>VOR 頻率範圍</b></td><td><b>108–117.95 MHz</b>（例：112.50 MHz）</td></tr>
+      <tr><td><b>ATC 詢答模式</b></td><td>Mode A＝4 位識別碼｜Mode C＝＋高度｜Mode S＝支援 TCAS</td></tr>
+      <tr><td><b>DME / DG / 磁通閥</b></td><td>DME＝距離｜DG 每 <b>15 分鐘</b> 查漂移｜更換磁通閥後須校正羅盤</td></tr>
+      <tr><td><b>RVDT / LVDT / 油料</b></td><td>RVDT 感測 <b>角位移</b>｜Booster pump 提供 <b>正向燃油流</b>｜Biopor＝<b>抗菌劑</b></td></tr>
     </table>`
   }
 ];
@@ -3661,14 +3751,31 @@ function step(delta) {
   renderPractice();
 }
 
+let activeRuleFilter = "ALL";
 function renderRules() {
-  document.getElementById("rulesContainer").innerHTML = RULES.map(r => `
+  const list = RULES.filter(r => {
+    if (activeRuleFilter === "ALL") return true;
+    if (activeRuleFilter === "CAA") return r.mod === "M5" || r.mod === "M11";
+    return r.mod === activeRuleFilter;
+  });
+  document.getElementById("rulesContainer").innerHTML = list.map(r => {
+    const cls = r.mod.startsWith("P66") ? "p66" : (r.mod === "M5" ? "m5" : "m11");
+    return `
     <div class="rule-card">
-      <h3><span>${r.title}</span><span class="badge ${r.mod === "M5" ? "m5" : "m11"}">${r.mod}</span></h3>
+      <h3><span>${r.title}</span><span class="badge ${cls}">${r.mod}</span></h3>
       ${r.html}
-    </div>
-  `).join("");
+    </div>`;
+  }).join("");
 }
+
+document.querySelectorAll("#ruleFilters button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#ruleFilters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeRuleFilter = btn.dataset.rfilter;
+    renderRules();
+  });
+});
 
 function renderQuarantine() {
   document.querySelector("#quarantineTable tbody").innerHTML = QUARANTINE.map(item => `
